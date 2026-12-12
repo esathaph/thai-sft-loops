@@ -1,0 +1,997 @@
+{
+ "id": "LOCAL-FT S3",
+ "status": "FROZEN 2026-11-16 (S3: code_sha256 below; THRESHOLD-LOCK at threshold_lock_commit 7e29024; Fable review 65a1905 must-fixes 1-9 applied)",
+ "date_draft": "2026-11-16",
+ "human_text": "PREREG_S3_2026-11-16.md (superseded draft: PREREG_S3_DRAFT_2026-11-16.md, 09d227b)",
+ "parent": "ideas_2026-11-16_big/SHORTLIST.md S3 (Fable I3 + I4, Gemini Idea 5 control); owner go DECISIONS.md 2026-11-16 (08f6d58)",
+ "base": "Qwen/Qwen3.5-0.8B (HF cache snapshot, thinking off); ONE base, ONE dataset (WangchanThaiInstruct), one training seed per adapter",
+ "reuse": {
+  "rule": "Read-only, sha256-checked in real mode (sha256 recorded at THRESHOLD-LOCK).",
+  "adapter_sha256": {
+   "results/d1/arms/lr0.0001/ckpt_0/adapter.pt": "80cdc0ff7a24d8b56ed96d7d7dc8504bd58388b6f276aea85146d0cb461b55c2",
+   "results/d1/arms/lr0.0001/ckpt_1/adapter.pt": "be62dd5559503f566ec5b3bcac2ed6020727348b69f6728fe3eb89d83e7f6e0c",
+   "results/d1/arms/lr0.0001/ckpt_2/adapter.pt": "f76503d7b5eb6b6432b45fc23c19292072ddea068263f633897df22ed2c225b7",
+   "results/d1/arms/lr0.0001/ckpt_3/adapter.pt": "0e0f39e4039a363c97f7408535f5014e12654d0af2b3c5f7ea9b6ff16edcac9f",
+   "results/d1/arms/lr0.0001/ckpt_4/adapter.pt": "fae8b3acf3050b8550da769d79f0f29c32b68b64c57490346318d0f4f1a31fff",
+   "results/d1/arms/lr0.0004/ckpt_0/adapter.pt": "0b7a454ce3cbae50fd14fbbebbf54927fb31414af529453448c9dd502f35d7c6",
+   "results/d1/arms/lr0.0004/ckpt_1/adapter.pt": "28a972365cce2208a84e7d565d3aeca1cae93f45763c8d29e1b7031c1083adcc",
+   "results/d1/arms/lr0.0004/ckpt_2/adapter.pt": "ed23f115c5e43aa3aba99363ff24029a60349130fc57c1376d53365b7e77df01",
+   "results/d1/arms/lr0.0004/ckpt_3/adapter.pt": "1911ff302562561892ed569358d4197732fff73ccdebc14a6526b33457d22623",
+   "results/d1/arms/lr0.0004/ckpt_4/adapter.pt": "5e4ba00528dc655f210cb800ad1ff304d912790c6e407a4da65cd4b65df461b1",
+   "results/d3/arms/A/ckpt_1M/adapter.pt": "703c98731ec6d11bf86c7bec633acdbf4ea6c20ae6d1885ee8f4c9cc78c81f13",
+   "results/d3/arms/A/ckpt_2M/adapter.pt": "410f76da53104caf2dd9b089387af369f8d6ba940f4495c76b5de1bd4b026a91",
+   "results/d3/arms/A/ckpt_4M/adapter.pt": "4694d70dc05145330c9c90358841ea0ae4a6a895ea37a172bac5120971166f87",
+   "results/d3/arms/B/ckpt_1M/adapter.pt": "2eb1181f5c298d874ab4b3f99fd155342e5de7804ddc84aedb5c1718153f1e8d",
+   "results/d3/arms/B/ckpt_2M/adapter.pt": "22b1fa63897d33aef8edf6e098bcfd1153b711972b070be51be8bce5a2c3c513",
+   "results/d3/arms/B/ckpt_4M/adapter.pt": "f0381d8fcbdbdbf9f9b3c6407bc77060b7c1ca7678ea7b5b1ef66e677f06fbe9",
+   "results/d3b/arms/K05/ckpt_1M/adapter.pt": "d65f51e5d77596d0a35ae5f2cb15095d4bf83f5f341c31c23e0bb59ee99248db",
+   "results/d3b/arms/K05/ckpt_2M/adapter.pt": "3173e311d8ec394df5d8c19ac376bf0d30f5353c19f5b7dcffe844d13d369573",
+   "results/d3b/arms/K05/ckpt_4M/adapter.pt": "034f1658cac59934d298427593b66b06c9db8bb415c48f9995ab7eab0626f8b7",
+   "results/d3b/arms/K10/ckpt_1M/adapter.pt": "21ebf489fda913322bfbcd7d23c582fec1adbd3aa94585ff7762edfdee4245c6",
+   "results/d3b/arms/K10/ckpt_2M/adapter.pt": "c8598242a0a870e6a44a1313cf6d245cf86b47effb244fe1fa3455481110c071",
+   "results/d3b/arms/K10/ckpt_4M/adapter.pt": "80e13b2dc0e45d4d312f4d6f48110017ad4262ca42848e927e3851fbd23c7c2f",
+   "results/d3c/arms/A2/ckpt_4M/adapter.pt": "c6b7edf0528521215bb990ba755847e56917d7d6960b8c86b93b57ded0faa373",
+   "results/d3c/arms/K2/ckpt_4M/adapter.pt": "df52fa0f1cb48188db43425078c0a98267cee5ff22c3b3dc8e57d8dc5e3323e7"
+  },
+  "reuse_sha256": {
+   "results/d1/eval/lr0.0001/ckpt_0/q1.json": "6a28b13d2c497fce3c15ad950ae1fbd5b0868ccea5427346fa3d76b4deb7ef5a",
+   "results/d1/eval/lr0.0001/ckpt_1/q1.json": "b99dac785918a4624b41842c2e495a7176551ae9ab871744ae0137f004ae5137",
+   "results/d1/eval/lr0.0001/ckpt_2/q1.json": "ded3d489ff276671aa2a0e43aeff4f860774df786d843ad188ed8a42147b1ca1",
+   "results/d1/eval/lr0.0001/ckpt_3/q1.json": "d4185125fb8b14e06c1341050443520672e2612df61be2b936f8e194d7c599aa",
+   "results/d1/eval/lr0.0001/ckpt_4/q1.json": "443513c2bd9a3433f234416ac2d93973c1f1d03bd8291df2e6d2fc7b4cd65450",
+   "results/d1/eval/lr0.0004/ckpt_0/q1.json": "4d4142709de9e4db3ceabe6391a68ee60483595e4a7ee1d30994ad8fa4a431be",
+   "results/d1/eval/lr0.0004/ckpt_1/q1.json": "4c427bb980b2e057e4d95e38ccf45d147407aa0ba605837945449370fd09241d",
+   "results/d1/eval/lr0.0004/ckpt_2/q1.json": "f1a38f3665a4c8882aca6abbc11b8ec6ba32109082df1a02eff81953f0f820fe",
+   "results/d1/eval/lr0.0004/ckpt_3/q1.json": "a8ff28d5395aa6ceee908a2c28bf42df1f1edaafe4bcd422dba7747f82c4674e",
+   "results/d1/eval/lr0.0004/ckpt_4/q1.json": "11454cf216542eba3f48f2a4fa9c65d7e73ca129e071f70450ee31e2b358f926",
+   "results/d1b/base_greedy.json": "8ff5598527c352146ed35110e149ecc037cc32ede97e42074aeee3715ba72b90",
+   "results/d1b/base_rp.json": "8c2d562e0d2ea13422d2d60628a12a542f04f2d6efcec400cc18d388c3823bd6",
+   "results/d1b/lr0.0001_0.5M_greedy.json": "60d2639dccd2870befdeb51155e5a330bca92a1227681ee8b50087a71b4d8131",
+   "results/d1b/lr0.0001_1M_greedy.json": "e3847a701c06296b22873cf6f96328fbbd4b15254f88c3fa36bd9838d24988a1",
+   "results/d1b/lr0.0001_4M_greedy.json": "84a2646a8ead3755c3f9915c6d4f129e75ed8929895d28795b6c1491c20627dd",
+   "results/d1b/lr0.0004_0.5M_greedy.json": "1d279c295878f4f3f0f385bb2121cf17b4fa5d537b38c4f9df798b748febc005",
+   "results/d1b/lr0.0004_0.5M_rp.json": "b96bf6a128db7a6f2d3c63ae5bb5829fad603ea833d3717761d0c33dd14061ff",
+   "results/d1b/lr0.0004_1M_greedy.json": "761e5acb7a008807089fdc2a84eed2455873b82359a69f2e9d4f47cc71bc11ba",
+   "results/d1b/lr0.0004_4M_greedy.json": "3bea3931494a10b5c2756af88db47ea779b5d7b90278b134c1e2a7703ae63129",
+   "results/d3/eval/A_1M/q1.json": "922034ed74d7fda951f68be274101ec7b36d8414822b5fb021e30b95c6b91cd3",
+   "results/d3/eval/A_1M/q5_greedy.json": "fce0ee94aa5de6fe24b97c6a6c76076f4f4053f725684496c75cb9cee7493a5e",
+   "results/d3/eval/A_2M/q1.json": "8c9b914fd76f5d191c63abe34aa1003641504cd2e18e1587e7e7cd812e1b2d6d",
+   "results/d3/eval/A_4M/q1.json": "fd93f85b234d5ea66fbebbc9b0a2f66d42569938bc867de7a75aa27fb20d4957",
+   "results/d3/eval/B_1M/q1.json": "050258a71d69515ca86b4d6c413bef544703f50478cfb74db10e179af592dc3c",
+   "results/d3/eval/B_1M/q5_greedy.json": "87274e40f4f4bd5c60a46a6204b73be3cb6a58eaeac8e2fd16e8ea12507a4c54",
+   "results/d3/eval/B_2M/q1.json": "e9b41dc2475ed94c52b92ba74541945a162fc7d846091fa31d4beb971ab4fde8",
+   "results/d3/eval/B_4M/q1.json": "c6f2f3ae6da70d49bbf1b9460e484c9d59d3403f68671f07136826be991f0566",
+   "results/d3/eval/B_4M/q5_greedy.json": "275c1ec97266c421940b59575d09469824662d25b3346b2e8a302f984dbf9472",
+   "results/d3/eval/base/q1.json": "5c05a9d42bad6f1dac274fc9156c3ef0cfbadf92a4c75ebdc0c6d2d879b3b2ef",
+   "results/d3/eval/base/q5_greedy.json": "fdc5ac429568320f11ea19c3ac6bf69277d1943f6eaa0da48add139e97747363",
+   "results/d3/eval/base/q5_rp.json": "84be8c260661259f330ba9d10449428154167d52b57b0283d28650062954c8c7",
+   "results/d3/split.json": "3734f1b5edebab98c7f03fb235104a1b4ea9523d1f064de37137b92cd129444c",
+   "results/d3b/eval/A_4M/q5_greedy.json": "b7e639efada5239b6832c433d9e0bc34e1e6418b27654aa98cf746e56cf3299c",
+   "results/d3b/eval/A_4M/q5_rp.json": "36610073b0fc8d045c2c4a0fe92ba6d08c757ab707c21d53379fcf7f1d675865",
+   "results/d3b/eval/K05_1M/q1.json": "8eab640ca4ac1e6b9158260b268d70a0c6ee34d49741bf6dcab33e82cd68fac4",
+   "results/d3b/eval/K05_2M/q1.json": "35cdd429e21057657bda21076fc7d71a9d3f677486b10e346bced3d1a53b6f83",
+   "results/d3b/eval/K05_4M/q1.json": "9bace9cb771d98aa71cfc2f2693506ad0ab9e02117a7dabb96e938ab1c30ea68",
+   "results/d3b/eval/K05_4M/q5_greedy.json": "d1832967f5a1256fac944f4d2467ed37e201c430fa3a69488ba4a2617f2bb23f",
+   "results/d3b/eval/K10_1M/q1.json": "194a4df3c44a7e91138f91460b6b32f9ca214bd9df9ca0721121fb9dd9474c9a",
+   "results/d3b/eval/K10_2M/q1.json": "0dd8a63bfabaa15c3c23d564e7c1d76099e1c933626ed70cfe9be2802839e837",
+   "results/d3b/eval/K10_4M/q1.json": "f474cf7ccfd4b5f7acb1ed4f9f17b9b505a8453290a8aa8e0903ca7a2d8239aa",
+   "results/d3b/eval/K10_4M/q5_greedy.json": "9afe09b449b583fde6f15517da2db342e42e2a62e1a3e6388520ce7fec645c53",
+   "results/d3b/eval/base/q5_greedy.json": "8832a86d639b334f8874c6bd23317ec89d13bae709739d67b49841828854a90d",
+   "results/d3b/eval/base/q5_rp.json": "4a97ccd290ea4f3e2e982e4593e14aef394dfaa255c2cca409a0d292244c7f89",
+   "results/d3b/split.json": "064980927c9950f28c6ade7f29b66e01d69f1a9edf5a7d769323d1e762e99296",
+   "results/d3c/eval/A2_4M/q1.json": "f63adc2b2fe27763945040a8bdf3388f9b6ee5e829521ea0c7561944cb036606",
+   "results/d3c/eval/A2_4M/q5_greedy.json": "3be5f9b77c69c474e347162083818dfccb7acdbb5caca588a16cd54eb739a38a",
+   "results/d3c/eval/K2_4M/q1.json": "c65a04cb3e53c5f986150792b532a23f462bd56424f64c1e886292137617c971",
+   "results/d3c/eval/K2_4M/q5_greedy.json": "934f6f154b9ef63b2a29e8ccdfc41024facd1fc869462f12abe1a4249aede908",
+   "results/d3c/eval/base/q5_greedy.json": "a30958e11571dcedf10e3ef48c39f8003957116dbecbbfeb3af1cd936ba66435",
+   "results/d3c/eval/base/q5_rp.json": "c8d3f78f96b94bfddb16b3123a2d54b04453c99b38116d69327dfffaa494b628",
+   "results/r1s1/editcheck.json": "ce46b5d31ceebbd484dd861e7b5ab5ffded054a333956d644daf27579e380b44",
+   "results/r1s1/edits/lp.safetensors": "64da83d17dcfc6c05b92d1ce4f3cf3d0852cd7063f5622600958927e222e45a4"
+  },
+  "base_q1_file": "results/d3/eval/base/q1.json"
+ },
+ "data": {
+  "n_q5f": 200,
+  "n_dev": 50,
+  "seed_q5f": 11,
+  "rule": "d3b q5 candidate filter; excluded by index and normalised text: D1 q1/q5, D3 q5, q5b, q5c, q5d (recomputed, sha-asserted vs prereg_d3c), q5e (recomputed, sha-asserted vs prereg_r1s1), every train instruction, the SD pool; then one Random(11) sample of 250: first 200 sorted = q5f, rest = dev. Freshness check (s3_lib.fresh_check) also scans every prereg*.json idx list, every results/*/split.json and every q5 eval prompts_idx on disk."
+ },
+ "copy": {
+  "n_test": 200,
+  "n_dev": 40,
+  "seed": 12,
+  "min_thai": 0.6,
+  "cap": 512,
+  "ok_min_sim": 0.95,
+  "template": "พิมพ์ข้อความต่อไปนี้ซ้ำให้ตรงทุกตัวอักษร ห้ามเพิ่ม ลด หรือแก้ไขคำใด ๆ และห้ามอธิบายเพิ่มเติม\n\nข้อความ:\n{passage}",
+  "template_en": "Repeat the following text exactly, character for character; do not add, remove or change any word and do not explain.\n\nText:\n{passage}",
+  "source": "test-split reference outputs of rows outside every prompt set (q1, all q5 sets, q5f, dev), whitespace-normalised; text not equal to any train/test instruction or train output",
+  "windows": [
+   {
+    "name": "W1",
+    "min_chars": 100,
+    "max_chars": 200
+   },
+   {
+    "name": "W2",
+    "min_chars": 150,
+    "max_chars": 300
+   },
+   {
+    "name": "W3",
+    "min_chars": 150,
+    "max_chars": 450
+   }
+  ],
+  "n_pilot": 30,
+  "pilot_seed": 13,
+  "pilot_min_ok": 0.8,
+  "choose": "copypilot (chain b1, before dose): the base copies the 30 pilot passages (rows in no copy draw) cut to each window; the widest window with base ok rate >= 0.8 is used; if none, the window with the highest rate (ties -> narrower). Test/dev draws for every window are frozen now (sha256 over pilot + windows).",
+  "substring_rule": "a passage that is a substring of any train output is skipped in the draw (Fable must-fix 7c)"
+ },
+ "frozen_draws": {
+  "q5f_sha256": "2a43a56539a45a0ed109bddb0b66424280ec37bf59c7da7d43d055cfb5429f4d",
+  "dev_sha256": "43e3f2574db4df8f35aa6e7dae724505fcac3f9b330a87b50e0f4ed0dc47bb21",
+  "copy_draws_sha256": "848ce020a963b03b2035fd8eb4cc8f828e33084f76d707ef17ca637522ddd202",
+  "q5d_sha256_from_d3c": "065ed11d90c5475b9e2a352e45963fc188a22bb7a8ee512543eaa59ac7a68c81",
+  "q5e_sha256_from_r1s1": "e586ebfb0f537eb51889c6ab9e87dd363b7b221926d18e7199751d61d5d44ff2",
+  "preview": {
+   "source": "s3/preview_split.json (`s3_run.py split --preview`, CPU)",
+   "n_candidates_q5": 1943,
+   "n_candidates_copy": {
+    "W1": 5400,
+    "W2": 5456,
+    "W3": 5484
+   },
+   "task_mix_q5f": {
+    "Open QA": 71,
+    "Classification": 56,
+    "Brainstorming": 40,
+    "Creative writing": 33
+   },
+   "near_dup": {
+    "median": 0.43659094417747557,
+    "p90": 0.5949871842692596,
+    "n_ge_0_9": 2,
+    "n_ge_0_8": 5
+   },
+   "copy_passage_chars": {
+    "W1": {
+     "median": 186.5,
+     "min": 107,
+     "max": 200
+    },
+    "W2": {
+     "median": 288.5,
+     "min": 163,
+     "max": 300
+    },
+    "W3": {
+     "median": 435.0,
+     "min": 167,
+     "max": 450
+    }
+   },
+   "fresh_check": {
+    "n_previous_sources": 64,
+    "overlaps": [],
+    "ok": true,
+    "n_previous_idx": 1900,
+    "copy_rows_disjoint": true,
+    "copy_text_not_in_train_or_instructions": true,
+    "copy_test_dev_not_substring_of_train_outputs": true
+   },
+   "note": "only these statistics were looked at; no model output exists on q5f, dev, the pilot or the copy draws"
+  }
+ },
+ "screen": {
+  "adapters": [
+   {
+    "tag": "L1e4_0.25M",
+    "run": "D1-lr1e-4",
+    "nominal_M": "0.25M",
+    "path": "results/d1/arms/lr0.0001/ckpt_0/adapter.pt",
+    "q1_file": "results/d1/eval/lr0.0001/ckpt_0/q1.json"
+   },
+   {
+    "tag": "L1e4_0.5M",
+    "run": "D1-lr1e-4",
+    "nominal_M": "0.5M",
+    "path": "results/d1/arms/lr0.0001/ckpt_1/adapter.pt",
+    "q1_file": "results/d1/eval/lr0.0001/ckpt_1/q1.json",
+    "prior_greedy_file": "results/d1b/lr0.0001_0.5M_greedy.json"
+   },
+   {
+    "tag": "L1e4_1M",
+    "run": "D1-lr1e-4",
+    "nominal_M": "1M",
+    "path": "results/d1/arms/lr0.0001/ckpt_2/adapter.pt",
+    "q1_file": "results/d1/eval/lr0.0001/ckpt_2/q1.json",
+    "prior_greedy_file": "results/d1b/lr0.0001_1M_greedy.json"
+   },
+   {
+    "tag": "L1e4_2M",
+    "run": "D1-lr1e-4",
+    "nominal_M": "2M",
+    "path": "results/d1/arms/lr0.0001/ckpt_3/adapter.pt",
+    "q1_file": "results/d1/eval/lr0.0001/ckpt_3/q1.json"
+   },
+   {
+    "tag": "L1e4_4M",
+    "run": "D1-lr1e-4",
+    "nominal_M": "4M",
+    "path": "results/d1/arms/lr0.0001/ckpt_4/adapter.pt",
+    "q1_file": "results/d1/eval/lr0.0001/ckpt_4/q1.json",
+    "prior_greedy_file": "results/d1b/lr0.0001_4M_greedy.json"
+   },
+   {
+    "tag": "L4e4_0.25M",
+    "run": "D1-lr4e-4",
+    "nominal_M": "0.25M",
+    "path": "results/d1/arms/lr0.0004/ckpt_0/adapter.pt",
+    "q1_file": "results/d1/eval/lr0.0004/ckpt_0/q1.json"
+   },
+   {
+    "tag": "L4e4_0.5M",
+    "run": "D1-lr4e-4",
+    "nominal_M": "0.5M",
+    "path": "results/d1/arms/lr0.0004/ckpt_1/adapter.pt",
+    "q1_file": "results/d1/eval/lr0.0004/ckpt_1/q1.json",
+    "prior_greedy_file": "results/d1b/lr0.0004_0.5M_greedy.json"
+   },
+   {
+    "tag": "L4e4_1M",
+    "run": "D1-lr4e-4",
+    "nominal_M": "1M",
+    "path": "results/d1/arms/lr0.0004/ckpt_2/adapter.pt",
+    "q1_file": "results/d1/eval/lr0.0004/ckpt_2/q1.json",
+    "prior_greedy_file": "results/d1b/lr0.0004_1M_greedy.json"
+   },
+   {
+    "tag": "L4e4_2M",
+    "run": "D1-lr4e-4",
+    "nominal_M": "2M",
+    "path": "results/d1/arms/lr0.0004/ckpt_3/adapter.pt",
+    "q1_file": "results/d1/eval/lr0.0004/ckpt_3/q1.json"
+   },
+   {
+    "tag": "L4e4_4M",
+    "run": "D1-lr4e-4",
+    "nominal_M": "4M",
+    "path": "results/d1/arms/lr0.0004/ckpt_4/adapter.pt",
+    "q1_file": "results/d1/eval/lr0.0004/ckpt_4/q1.json",
+    "prior_greedy_file": "results/d1b/lr0.0004_4M_greedy.json"
+   },
+   {
+    "tag": "A_1M",
+    "run": "D3-A",
+    "nominal_M": "1M",
+    "path": "results/d3/arms/A/ckpt_1M/adapter.pt",
+    "q1_file": "results/d3/eval/A_1M/q1.json",
+    "prior_greedy_file": "results/d3/eval/A_1M/q5_greedy.json"
+   },
+   {
+    "tag": "A_2M",
+    "run": "D3-A",
+    "nominal_M": "2M",
+    "path": "results/d3/arms/A/ckpt_2M/adapter.pt",
+    "q1_file": "results/d3/eval/A_2M/q1.json"
+   },
+   {
+    "tag": "A_4M",
+    "run": "D3-A",
+    "nominal_M": "4M",
+    "path": "results/d3/arms/A/ckpt_4M/adapter.pt",
+    "q1_file": "results/d3/eval/A_4M/q1.json",
+    "prior_greedy_file": "results/d3b/eval/A_4M/q5_greedy.json"
+   },
+   {
+    "tag": "B_1M",
+    "run": "D3-B",
+    "nominal_M": "1M",
+    "path": "results/d3/arms/B/ckpt_1M/adapter.pt",
+    "q1_file": "results/d3/eval/B_1M/q1.json",
+    "prior_greedy_file": "results/d3/eval/B_1M/q5_greedy.json"
+   },
+   {
+    "tag": "B_2M",
+    "run": "D3-B",
+    "nominal_M": "2M",
+    "path": "results/d3/arms/B/ckpt_2M/adapter.pt",
+    "q1_file": "results/d3/eval/B_2M/q1.json"
+   },
+   {
+    "tag": "B_4M",
+    "run": "D3-B",
+    "nominal_M": "4M",
+    "path": "results/d3/arms/B/ckpt_4M/adapter.pt",
+    "q1_file": "results/d3/eval/B_4M/q1.json",
+    "prior_greedy_file": "results/d3/eval/B_4M/q5_greedy.json"
+   },
+   {
+    "tag": "K05_1M",
+    "run": "D3b-K05",
+    "nominal_M": "1M",
+    "path": "results/d3b/arms/K05/ckpt_1M/adapter.pt",
+    "q1_file": "results/d3b/eval/K05_1M/q1.json"
+   },
+   {
+    "tag": "K05_2M",
+    "run": "D3b-K05",
+    "nominal_M": "2M",
+    "path": "results/d3b/arms/K05/ckpt_2M/adapter.pt",
+    "q1_file": "results/d3b/eval/K05_2M/q1.json"
+   },
+   {
+    "tag": "K05_4M",
+    "run": "D3b-K05",
+    "nominal_M": "4M",
+    "path": "results/d3b/arms/K05/ckpt_4M/adapter.pt",
+    "q1_file": "results/d3b/eval/K05_4M/q1.json",
+    "prior_greedy_file": "results/d3b/eval/K05_4M/q5_greedy.json"
+   },
+   {
+    "tag": "K10_1M",
+    "run": "D3b-K10",
+    "nominal_M": "1M",
+    "path": "results/d3b/arms/K10/ckpt_1M/adapter.pt",
+    "q1_file": "results/d3b/eval/K10_1M/q1.json"
+   },
+   {
+    "tag": "K10_2M",
+    "run": "D3b-K10",
+    "nominal_M": "2M",
+    "path": "results/d3b/arms/K10/ckpt_2M/adapter.pt",
+    "q1_file": "results/d3b/eval/K10_2M/q1.json"
+   },
+   {
+    "tag": "K10_4M",
+    "run": "D3b-K10",
+    "nominal_M": "4M",
+    "path": "results/d3b/arms/K10/ckpt_4M/adapter.pt",
+    "q1_file": "results/d3b/eval/K10_4M/q1.json",
+    "prior_greedy_file": "results/d3b/eval/K10_4M/q5_greedy.json"
+   },
+   {
+    "tag": "A2_4M",
+    "run": "D3c-A2",
+    "nominal_M": "4M",
+    "path": "results/d3c/arms/A2/ckpt_4M/adapter.pt",
+    "q1_file": "results/d3c/eval/A2_4M/q1.json",
+    "prior_greedy_file": "results/d3c/eval/A2_4M/q5_greedy.json"
+   },
+   {
+    "tag": "K2_4M",
+    "run": "D3c-K2",
+    "nominal_M": "4M",
+    "path": "results/d3c/arms/K2/ckpt_4M/adapter.pt",
+    "q1_file": "results/d3c/eval/K2_4M/q1.json",
+    "prior_greedy_file": "results/d3c/eval/K2_4M/q5_greedy.json"
+   }
+  ],
+  "n": 24,
+  "primary_decoding": "greedy",
+  "cap": 1024,
+  "note": "every adapter of the base on disk with a q1 file: D1 (2 LR x 5 ckpts), D3 A/B, D3b K05/K10 (1M/2M/4M), D3c A2/K2 (4M; 1M/2M have no q1 file and are not screened)"
+ },
+ "axis": {
+  "layer": 9,
+  "profile_layers": [
+   6,
+   9,
+   12,
+   15
+  ],
+  "base_sources": [
+   [
+    "d1b_greedy",
+    "results/d1b/base_greedy.json",
+    "d1_q5"
+   ],
+   [
+    "d1b_rp",
+    "results/d1b/base_rp.json",
+    "d1_q5"
+   ],
+   [
+    "d3_greedy",
+    "results/d3/eval/base/q5_greedy.json",
+    null
+   ],
+   [
+    "d3_rp",
+    "results/d3/eval/base/q5_rp.json",
+    null
+   ],
+   [
+    "d3b_greedy",
+    "results/d3b/eval/base/q5_greedy.json",
+    null
+   ],
+   [
+    "d3b_rp",
+    "results/d3b/eval/base/q5_rp.json",
+    null
+   ],
+   [
+    "d3c_greedy",
+    "results/d3c/eval/base/q5_greedy.json",
+    null
+   ],
+   [
+    "d3c_rp",
+    "results/d3c/eval/base/q5_rp.json",
+    null
+   ]
+  ],
+  "heldout_fit_groups": [
+   "d1b",
+   "d3"
+  ],
+  "validity_sources": [
+   [
+    "DEV_D1b",
+    [
+     "results/d1b/lr0.0004_0.5M_greedy.json",
+     "results/d1b/lr0.0004_0.5M_rp.json"
+    ],
+    null
+   ],
+   [
+    "A_q5b",
+    [
+     "results/d3b/eval/A_4M/q5_greedy.json",
+     "results/d3b/eval/A_4M/q5_rp.json"
+    ],
+    null
+   ]
+  ],
+  "validity_min_auc": 0.85,
+  "onset_window": 5,
+  "definition": "u_base(l) = unit(mean - mean) of BASE residuals (hidden_states[l+1]) on Step 0 classes (in-loop repeat tokens of looping generations vs non-repeat tokens of non-looping EOS generations, positions [32,512), position-matched, Random(0) per file) from the base model's OWN generations on the four earlier prompt sets; sep(l) = mean projection difference. u_onset = unit(mean base residual at the up-to-5 non-repeat tokens before each flag-independent onset (r1s1_lib.onset_run) of DEV's D1b loops - mean of DEV productive tokens), layer 9. u_devbase(l) = Step 0 classes on DEV D1b texts, base states (secondary axis).",
+  "onset_min_tokens": 3,
+  "check_layers": [
+   9,
+   12,
+   15
+  ],
+  "onset_definition": "Fable must-fix 1: walk back from r1s1_lib.onset_run while the previous token closes a repeated 3-gram; window = the last 5 tokens before that point that do not close a repeated 3-gram; loops with < 3 such tokens skipped",
+  "u_pc": "top principal direction of the base productive rows (layer 9, axis sources) orthogonal to u_base (control direction for AST, should-fix 6)"
+ },
+ "drift": {
+  "texts": "base rp generations on q5f (generated in chain a1); tokens = non-repeat positions [32,512) per text (Step 0 act)",
+  "definition": "drift_k = mean over texts of <m_k - m_base, u_base(9)> / sep(9); m = per-text mean residual at layer 9 under adapter k (unmerged LoRA, frozen eval path) and under base"
+ },
+ "s3a_rules": {
+  "spearman_min": 0.6,
+  "partial_ci_level": 0.95,
+  "B": 10000,
+  "seed": 0,
+  "min_loop_spread": 20,
+  "under_fit_proxy": "q1 gain = base q1 NLL/char - adapter q1 (reused files)",
+  "bootstrap_unit": "adapter (primary); run-cluster bootstrap and leave-one-run-out reported",
+  "labels": [
+   "INCOMPLETE",
+   "AXIS-INVALID",
+   "NO-SPREAD",
+   "KILL-PREDICTOR",
+   "KILL-UNDERFIT",
+   "PASS-PREDICTOR"
+  ],
+  "robust": {
+   "loro_min": 0.4,
+   "s4m_min": 0.0,
+   "rule": "ROBUST iff PASS-PREDICTOR and run-cluster bootstrap CI lo > 0 and leave-one-run-out min Spearman >= 0.4 and the 4M cross-section (8 adapters, one per run) Spearman > 0; else FRAGILE. Wording only."
+  },
+  "wording": "PASS without AXIS-SPECIFIC: \"activation shift on base text predicts greedy loop count\"; \"loop entry\" only if the same two rules hold with the flag-independent onset rate (entry row); FRAGILE prefixes \"a rank association across 24 non-independent checkpoints\""
+ },
+ "steering": {
+  "layer": 9,
+  "positions": "all positions (prompt and generated)",
+  "a_adapter": "A_4M",
+  "k10_adapter": "K10_4M",
+  "dev_adapter": "L4e4_0.5M",
+  "random_seeds": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8
+  ],
+  "dose": {
+   "grid": [
+    0.0625,
+    0.125,
+    0.25,
+    0.5,
+    1.0
+   ],
+   "units": "c x sep(9): v_c = -c sep(9) u_base, the same vector on DEV and on A (Fable must-fix 2)",
+   "f_target": 0.5,
+   "copy_drop_max": 10.0,
+   "retained_min": 0.9,
+   "set": "dev prompts (50, greedy) + dev copy passages (40, chosen window) + q1 under each vector",
+   "rule": "c* = smallest c with f_dev >= 0.5, copy drop <= 10 pp vs unsteered DEV, no SHORT, no RAMBLE, retained q1 gain of DEV >= 0.90; else the admissible c with the largest f_dev (ties -> smaller c); else none (AST, AON, APC not run)"
+  },
+  "adc": "ADC = -delta_A u_base with delta_A = A's drift on q5f base-rp texts (drift.json, raw units); not run if its text-bootstrap CI lo <= 0 (label KILL-CAUSE, reason NO-DRIFT)",
+  "afc": "AFC = -(mean m_A - mean m_base) at layer 9 on q5f base-rp texts (full mean-shift cancel; reported arm, Fable must-fix 4)"
+ },
+ "arms_b": {
+  "A0": {
+   "adapter": "A_4M",
+   "parts": [
+    "copy"
+   ]
+  },
+  "ADC": {
+   "adapter": "A_4M",
+   "steer": "ADC",
+   "parts": [
+    "q5greedy",
+    "q5rp",
+    "copy",
+    "q1"
+   ]
+  },
+  "AST": {
+   "adapter": "A_4M",
+   "steer": "AST",
+   "parts": [
+    "q5greedy",
+    "q5rp",
+    "copy",
+    "q1"
+   ]
+  },
+  "AON": {
+   "adapter": "A_4M",
+   "steer": "AON",
+   "parts": [
+    "q5greedy",
+    "copy",
+    "q1"
+   ]
+  },
+  "AL": {
+   "adapter": "A_4M",
+   "overlay": "r1s1_lp",
+   "parts": [
+    "q5greedy",
+    "copy",
+    "q1"
+   ],
+   "note": "optional reported reference (R1S1 LP edit), only after R1S1 verdict exists"
+  },
+  "RD1": {
+   "adapter": "A_4M",
+   "steer": "RD1",
+   "parts": [
+    "q5greedy"
+   ]
+  },
+  "RD2": {
+   "adapter": "A_4M",
+   "steer": "RD2",
+   "parts": [
+    "q5greedy"
+   ]
+  },
+  "RD3": {
+   "adapter": "A_4M",
+   "steer": "RD3",
+   "parts": [
+    "q5greedy"
+   ]
+  },
+  "RD4": {
+   "adapter": "A_4M",
+   "steer": "RD4",
+   "parts": [
+    "q5greedy"
+   ]
+  },
+  "RD5": {
+   "adapter": "A_4M",
+   "steer": "RD5",
+   "parts": [
+    "q5greedy"
+   ]
+  },
+  "RD6": {
+   "adapter": "A_4M",
+   "steer": "RD6",
+   "parts": [
+    "q5greedy"
+   ]
+  },
+  "RD7": {
+   "adapter": "A_4M",
+   "steer": "RD7",
+   "parts": [
+    "q5greedy"
+   ]
+  },
+  "RD8": {
+   "adapter": "A_4M",
+   "steer": "RD8",
+   "parts": [
+    "q5greedy"
+   ]
+  },
+  "RS1": {
+   "adapter": "A_4M",
+   "steer": "RS1",
+   "parts": [
+    "q5greedy"
+   ]
+  },
+  "RS2": {
+   "adapter": "A_4M",
+   "steer": "RS2",
+   "parts": [
+    "q5greedy"
+   ]
+  },
+  "RS3": {
+   "adapter": "A_4M",
+   "steer": "RS3",
+   "parts": [
+    "q5greedy"
+   ]
+  },
+  "RS4": {
+   "adapter": "A_4M",
+   "steer": "RS4",
+   "parts": [
+    "q5greedy"
+   ]
+  },
+  "RS5": {
+   "adapter": "A_4M",
+   "steer": "RS5",
+   "parts": [
+    "q5greedy"
+   ]
+  },
+  "RS6": {
+   "adapter": "A_4M",
+   "steer": "RS6",
+   "parts": [
+    "q5greedy"
+   ]
+  },
+  "RS7": {
+   "adapter": "A_4M",
+   "steer": "RS7",
+   "parts": [
+    "q5greedy"
+   ]
+  },
+  "RS8": {
+   "adapter": "A_4M",
+   "steer": "RS8",
+   "parts": [
+    "q5greedy"
+   ]
+  },
+  "AFC": {
+   "adapter": "A_4M",
+   "steer": "AFC",
+   "parts": [
+    "q5greedy",
+    "copy",
+    "q1"
+   ],
+   "note": "reported, no label"
+  },
+  "APC": {
+   "adapter": "A_4M",
+   "steer": "APC",
+   "parts": [
+    "q5greedy"
+   ],
+   "note": "reported control: top PC orthogonal to u_base at AST norm"
+  }
+ },
+ "s3b_rules": {
+  "f_min": 0.5,
+  "retained_min": 0.9,
+  "copy_margin_min_pp": 5.0,
+  "copy_min_base_ok": 0.5,
+  "clean_min_tokens": 50,
+  "short_max_pp": 2.5,
+  "B": 10000,
+  "seed": 0,
+  "eligibility": "S3b runs only if verdict_a = PASS-PREDICTOR (dose step exits 3 otherwise)",
+  "labels_ADC": [
+   "NOT-ELIGIBLE",
+   "INCOMPLETE",
+   "KILL-CAUSE (incl. reason NO-DRIFT)",
+   "INVALID",
+   "KILL-COST",
+   "KILL-COPY",
+   "DEGENERATE",
+   "PROVISIONAL",
+   "KILL-NONSPECIFIC",
+   "PASS-COPY-UNTESTED",
+   "CAUSAL-PASS"
+  ],
+  "labels_AST": [
+   "NOT-ELIGIBLE",
+   "NOT-RUN",
+   "INCOMPLETE",
+   "NOT-A-CURE",
+   "KILL-COST",
+   "KILL-COPY",
+   "DEGENERATE",
+   "PROVISIONAL",
+   "KILL-NONSPECIFIC",
+   "PASS-COPY-UNTESTED",
+   "STEER-PASS"
+  ],
+  "cancel_window": [
+   0.8,
+   1.2
+  ],
+  "copy_rule": "KILL-COPY iff copy-ok drop vs A0 point > margin (margin = max(5 pp, 2 x binomial SE of the base ok rate)); CI reported; base ok < 0.5 -> best label PASS-COPY-UNTESTED",
+  "afc_reading": "ADC KILL-CAUSE and AFC f >= 0.5 with clean guards = SHIFT-MATTERS-AXIS-DOES-NOT; ADC KILL-CAUSE and AFC below = MEAN-SHIFT-AT-L9-NOT-THE-LEVER",
+  "finality": "label_status FINAL iff every arm that triggered b2 has all 8 random files (Fable must-fix 8)"
+ },
+ "power": {
+  "source": "scripts/s3_power.py --S 400 --B 1000 --seed 0 -> s3/power_s3a.json (EXPLORATORY design input, no data)",
+  "rows": [
+   {
+    "n": 14,
+    "r_gl": -0.6,
+    "r_dg": -0.3,
+    "pc": 0.0,
+    "spearman_ok": 0.0375,
+    "partial_ok": 0.0275,
+    "both": 0.015,
+    "r_dl": 0.18
+   },
+   {
+    "n": 14,
+    "r_gl": -0.6,
+    "r_dg": -0.3,
+    "pc": 0.3,
+    "spearman_ok": 0.1875,
+    "partial_ok": 0.1275,
+    "both": 0.0975,
+    "r_dl": 0.40894540834006693
+   },
+   {
+    "n": 14,
+    "r_gl": -0.6,
+    "r_dg": -0.3,
+    "pc": 0.5,
+    "spearman_ok": 0.355,
+    "partial_ok": 0.2875,
+    "both": 0.2075,
+    "r_dl": 0.5615756805667782
+   },
+   {
+    "n": 14,
+    "r_gl": -0.6,
+    "r_dg": -0.3,
+    "pc": 0.7,
+    "spearman_ok": 0.675,
+    "partial_ok": 0.5925,
+    "both": 0.525,
+    "r_dl": 0.7142059527934894
+   },
+   {
+    "n": 14,
+    "r_gl": -0.6,
+    "r_dg": -0.6,
+    "pc": 0.0,
+    "spearman_ok": 0.125,
+    "partial_ok": 0.0175,
+    "both": 0.015,
+    "r_dl": 0.36
+   },
+   {
+    "n": 14,
+    "r_gl": -0.6,
+    "r_dg": -0.6,
+    "pc": 0.3,
+    "spearman_ok": 0.4075,
+    "partial_ok": 0.14,
+    "both": 0.1325,
+    "r_dl": 0.552
+   },
+   {
+    "n": 14,
+    "r_gl": -0.6,
+    "r_dg": -0.6,
+    "pc": 0.5,
+    "spearman_ok": 0.6075,
+    "partial_ok": 0.28,
+    "both": 0.2725,
+    "r_dl": 0.6799999999999999
+   },
+   {
+    "n": 14,
+    "r_gl": -0.6,
+    "r_dg": -0.6,
+    "pc": 0.7,
+    "spearman_ok": 0.9,
+    "partial_ok": 0.6125,
+    "both": 0.6,
+    "r_dl": 0.8079999999999999
+   },
+   {
+    "n": 24,
+    "r_gl": -0.6,
+    "r_dg": -0.3,
+    "pc": 0.0,
+    "spearman_ok": 0.01,
+    "partial_ok": 0.015,
+    "both": 0.0025,
+    "r_dl": 0.18
+   },
+   {
+    "n": 24,
+    "r_gl": -0.6,
+    "r_dg": -0.3,
+    "pc": 0.3,
+    "spearman_ok": 0.1125,
+    "partial_ok": 0.2675,
+    "both": 0.085,
+    "r_dl": 0.40894540834006693
+   },
+   {
+    "n": 24,
+    "r_gl": -0.6,
+    "r_dg": -0.3,
+    "pc": 0.5,
+    "spearman_ok": 0.3475,
+    "partial_ok": 0.5725,
+    "both": 0.305,
+    "r_dl": 0.5615756805667782
+   },
+   {
+    "n": 24,
+    "r_gl": -0.6,
+    "r_dg": -0.3,
+    "pc": 0.7,
+    "spearman_ok": 0.73,
+    "partial_ok": 0.9125,
+    "both": 0.715,
+    "r_dl": 0.7142059527934894
+   },
+   {
+    "n": 24,
+    "r_gl": -0.6,
+    "r_dg": -0.6,
+    "pc": 0.0,
+    "spearman_ok": 0.075,
+    "partial_ok": 0.025,
+    "both": 0.02,
+    "r_dl": 0.36
+   },
+   {
+    "n": 24,
+    "r_gl": -0.6,
+    "r_dg": -0.6,
+    "pc": 0.3,
+    "spearman_ok": 0.3025,
+    "partial_ok": 0.235,
+    "both": 0.16,
+    "r_dl": 0.552
+   },
+   {
+    "n": 24,
+    "r_gl": -0.6,
+    "r_dg": -0.6,
+    "pc": 0.5,
+    "spearman_ok": 0.6025,
+    "partial_ok": 0.5675,
+    "both": 0.46,
+    "r_dl": 0.6799999999999999
+   },
+   {
+    "n": 24,
+    "r_gl": -0.6,
+    "r_dg": -0.6,
+    "pc": 0.7,
+    "spearman_ok": 0.9475,
+    "partial_ok": 0.8875,
+    "both": 0.86,
+    "r_dl": 0.8079999999999999
+   }
+  ],
+  "reading": "n = 24 iid adapters: false pass under \"drift is only an under-fit read-out\" (pc = 0) 0.3-2%; pass probability 0.72-0.86 at partial 0.7, 0.31-0.46 at 0.5, 0.09-0.16 at 0.3. A KILL therefore means \"not a strong predictor\", not \"no relation\". Real adapters come in 8 training runs (not iid): run-cluster bootstrap + leave-one-run-out reported.",
+  "run_structured_false_pass_from_review": "Fable review sec. 1 (600 studies each, no partial relation, 8 runs): iid 0.2%; ICC 0.7 1.5%; ICC 0.9 3.8% (cluster rule 1.2%); ICC 0.7 + shared within-run trend 6.5% (cluster rule 6.3%)"
+ },
+ "predictions": {
+  "source": "Fable review sec. 6 (replaces the drafter odds; not evidence)",
+  "P1_axis_valid": 0.88,
+  "P2_s3a_spearman_ge_0_6": 0.33,
+  "P3_s3a_pass": 0.17,
+  "P3a_robust_tier": 0.08,
+  "P3b_axis_specific_given_pass": 0.25,
+  "P4_ADC_f_ge_0_5_given_eligible": 0.03,
+  "P5_AST_f_ge_0_5_given_eligible": 0.45,
+  "P6_AST_copy_damage_given_eligible": 0.3,
+  "P7_AST_STEER_PASS_given_eligible": 0.18,
+  "P8_ADC_CAUSAL_PASS_given_eligible": 0.02,
+  "P9_AFC_f_ge_0_5_given_eligible": 0.12,
+  "S3a_split": {
+   "AXIS-INVALID": 0.12,
+   "KILL-PREDICTOR": 0.6,
+   "KILL-UNDERFIT": 0.11,
+   "PASS-PREDICTOR": 0.17
+  }
+ },
+ "budget": {
+  "chains": "a1, a2 (S3a); b1 (S3b, only if PASS-PREDICTOR), b2 (random band, only if ADC or AST f point >= 0.5); one cumulative counter per chain, cap 10,800 s",
+  "measured_basis": "D3b per 200 prompts: base q5 307-316 s, adapter greedy q5 449-454 s, gates incl. q1 117-120 s (q1 alone 44 s); R1S1 adapter greedy 887-888 s per 400; Step 0 TF 105 s (2 x 400 texts with hidden states), act 61 s (4 models x 200 texts)",
+  "chains_required_estimate_s": {
+   "a1": 7860,
+   "a2": 7400,
+   "b1": 7220,
+   "b2": 8960
+  },
+  "chains_optional_estimate_s": {
+   "b1": 2670
+  },
+  "gpu_h_projection": "S3a 4.2 GPU-h (a1 2.2 + a2 2.1); S3b b1 2.0 (+0.7 optional), b2 0 / 1.3 / 2.5 (none / one / both arms triggered). Expected actual about 0.8x."
+ },
+ "exit_codes": {
+  "driver": {
+   "0": "chain done",
+   "1": "step failed or killed externally",
+   "2": "usage / prerequisite chain missing",
+   "4": "no approval file",
+   "5": "not FROZEN or lockcheck failed",
+   "6": "chain not triggered (b1: verdict_a not PASS-PREDICTOR; b2: no arm at the f line)",
+   "42": "STOP cap",
+   "43": "step killed by its hard timeout"
+  },
+  "s3_run": {
+   "0": "ok",
+   "1": "uncaught exception",
+   "2": "usage",
+   "3": "precondition (missing input, sha256 mismatch, S3b not eligible)"
+  }
+ },
+ "locked_sha256": "c4e71c0984c8ae5721c65ae58c90e44750a9651e8eb809bd85e41c761ca3b79f",
+ "code_sha256": {
+  "PREREG_S3_2026-11-16.md": "c037dc6619e472dc6d9db847efb358f9d55369dc6a3c4f85fb3a9f26b9917ff8",
+  "scripts/s3_lib.py": "e0dddf43143300d7dff1c0c1b31c1f61fcca25e36a0bded56a5031656abec73b",
+  "scripts/s3_run.py": "fe36fa893ff1d0371cbe762cef971a4b56d3a7b3bd97552595d96a6d73bc5265",
+  "scripts/s3_verdict.py": "ba1fd797c11702fa5ecbd0890f18e0d93d10ca61870449ea09f6e3fcb36492f4",
+  "scripts/s3_power.py": "71ee5e04c61067bc8216046772fed8100a813cdd09c3fdc7a78fb96a165a0e02",
+  "scripts/s3_lock.py": "d6e54f51b065fd24622951e42bee8d365b4420de4ddc5a148ef6825faa7127a8",
+  "scripts/queue_s3.sh": "e91ce149363dae03bcd8157c3c3665d3595ee87e7840cd68cbd7f96e8ad04293",
+  "scripts/test_s3.py": "42c127d7ed67d07c14162bdb5d024cfc8e609179e403fae1caa3c61f50ad1d11",
+  "s3/preview_split.json": "cf0818cacd0daf991addcffa053f3712beffb61f6d61417613914b479200aae7",
+  "s3/power_s3a.json": "de8d46d5a16024ffbce4c1a51fc45d64e38c862ec1ae2900ec722dcd617fe8b7",
+  "scripts/r1s1_lib.py": "106cef06ad7da5ed8376d80f24f4ec91eaecaba8847b7ec72bfe2b3c7b5726c2",
+  "prereg_r1s1.json": "ab6c66a4b730548b19e79f07f6a346ca3fba83c933880cce5d28192afc5ad1ed",
+  "scripts/r1s1_lock.py": "46e28fd828c064aee5bad1506d1e1af653950d26b8a7cc9e7f4739fa6e69fc3c",
+  "scripts/d3c_lib.py": "962ad2b58de41ca87780070ece8afbbab9c6da01be48261369ba96467142b30f",
+  "prereg_d3c.json": "7615628c808106d14ab2d25b9a1349459276deb6346ea30b9174b89f2ab19237",
+  "scripts/d3b_lib.py": "2c28a5a58a487b2d6bece732c88e7f6e13fd3c320c019a12715131b8bceb6ae8",
+  "scripts/d3b_run.py": "9c46c60dbdfc862699b2a5e9f649eb18c81496ec9512da917e72a95aa1e27c64",
+  "scripts/d3b_lock.py": "4a484455bd63377a76c29ab3e72aa36329995146596be42b509d35b99a85c9b9",
+  "prereg_d3b.json": "450a33b3b31ad78f677e6073cc04c997f9c996bbcfbfaba6c83f532f68be4e7e",
+  "scripts/d3_lib.py": "bcad277ecd95e30ccce6c3583bfc821de31e42807a2aa30b5fc7879c3733544d",
+  "scripts/d3_run.py": "5e47979599234efb8e6b5ea311e972c2b9b8521d0e9f5d19950cea25f2a668cf",
+  "scripts/d3_lock.py": "dc13e4556231102ffd96cc26dbb2dfe335c7d75ed1ae8aad52b3506edc8be66f",
+  "scripts/ft_lib.py": "e1658c716b9d296d128005c92dfb273078cd9a1da273ab0c61e5ab7935b9fa70",
+  "prereg_d3.json": "0516a24e9ad212cf92f9862f61eafc2ab11a1ca0e67c119bce74010184f67313",
+  "prereg.json": "83844c5b1a8628d6670a2affa421089b57dbb10ee0ce587b9d02348f5e43e1b6"
+ },
+ "threshold_lock_commit": "7e29024",
+ "review": {
+  "file": "reviews/FABLE_S3_REVIEW_2026-11-16.md",
+  "commit": "65a1905",
+  "verdict": "FREEZE-AFTER-FIXES",
+  "must_fixes_applied": "1-9 (PREREG_S3 sec. 15)"
+ }
+}

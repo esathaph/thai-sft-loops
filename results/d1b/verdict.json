@@ -1,0 +1,211 @@
+{
+ "verdict": "FAIL",
+ "best": null,
+ "candidates": [
+  {
+   "step": "lr0.0001_4M",
+   "q1": 0.4125378199792871,
+   "gain": 0.08060435771518659,
+   "gain_lo": 0.07647139895178245,
+   "other_gates_pass": true,
+   "failed_other": [],
+   "q5": {
+    "q5_loop": false,
+    "q5_hit_limit": false,
+    "q5_thai_ratio": true,
+    "q5_all": false
+   },
+   "all_pass": false,
+   "rp": {
+    "n": 200,
+    "loop": 16,
+    "hit": 19,
+    "eos": 181,
+    "thai": 0.951149324223636,
+    "median_eos_len": 388.0
+   },
+   "greedy": {
+    "n": 200,
+    "loop": 121,
+    "hit": 120,
+    "eos": 80,
+    "thai": 0.9431428219114848,
+    "median_eos_len": 391.0
+   }
+  },
+  {
+   "step": "lr0.0001_1M",
+   "q1": 0.42652034922980425,
+   "gain": 0.06662182846466946,
+   "gain_lo": 0.06326638560230566,
+   "other_gates_pass": true,
+   "failed_other": [],
+   "q5": {
+    "q5_loop": false,
+    "q5_hit_limit": false,
+    "q5_thai_ratio": true,
+    "q5_all": false
+   },
+   "all_pass": false,
+   "rp": {
+    "n": 200,
+    "loop": 44,
+    "hit": 57,
+    "eos": 143,
+    "thai": 0.9471779383184473,
+    "median_eos_len": 382.0
+   },
+   "greedy": {
+    "n": 200,
+    "loop": 176,
+    "hit": 171,
+    "eos": 29,
+    "thai": 0.9332259683229861,
+    "median_eos_len": 399.0
+   }
+  },
+  {
+   "step": "lr0.0001_0.5M",
+   "q1": 0.4325159150781433,
+   "gain": 0.06062626261633042,
+   "gain_lo": 0.05770497244142831,
+   "other_gates_pass": true,
+   "failed_other": [],
+   "q5": {
+    "q5_loop": false,
+    "q5_hit_limit": false,
+    "q5_thai_ratio": true,
+    "q5_all": false
+   },
+   "all_pass": false,
+   "rp": {
+    "n": 200,
+    "loop": 23,
+    "hit": 35,
+    "eos": 165,
+    "thai": 0.9480962888435335,
+    "median_eos_len": 359.0
+   },
+   "greedy": {
+    "n": 200,
+    "loop": 155,
+    "hit": 154,
+    "eos": 46,
+    "thai": 0.9221720175585623,
+    "median_eos_len": 425.0
+   }
+  },
+  {
+   "step": "lr0.0004_1M",
+   "q1": 0.43750061623689496,
+   "gain": 0.05564156145757876,
+   "gain_lo": 0.052131990623268606,
+   "other_gates_pass": true,
+   "failed_other": [],
+   "q5": {
+    "q5_loop": false,
+    "q5_hit_limit": false,
+    "q5_thai_ratio": true,
+    "q5_all": false
+   },
+   "all_pass": false,
+   "rp": {
+    "n": 200,
+    "loop": 31,
+    "hit": 45,
+    "eos": 155,
+    "thai": 0.9517310486977903,
+    "median_eos_len": 374.0
+   },
+   "greedy": {
+    "n": 200,
+    "loop": 168,
+    "hit": 145,
+    "eos": 55,
+    "thai": 0.9372892884334802,
+    "median_eos_len": 512.0
+   }
+  },
+  {
+   "step": "lr0.0004_0.5M",
+   "q1": 0.4420371671461086,
+   "gain": 0.05110501054836514,
+   "gain_lo": 0.04797499723427055,
+   "other_gates_pass": true,
+   "failed_other": [],
+   "q5": {
+    "q5_loop": false,
+    "q5_hit_limit": false,
+    "q5_thai_ratio": true,
+    "q5_all": false
+   },
+   "all_pass": false,
+   "rp": {
+    "n": 200,
+    "loop": 61,
+    "hit": 88,
+    "eos": 112,
+    "thai": 0.9307637592095316,
+    "median_eos_len": 427.5
+   },
+   "greedy": {
+    "n": 200,
+    "loop": 183,
+    "hit": 189,
+    "eos": 11,
+    "thai": 0.9272390584213451,
+    "median_eos_len": 450.0
+   }
+  },
+  {
+   "step": "lr0.0004_4M",
+   "q1": 0.4349061666238238,
+   "gain": 0.05823601107064991,
+   "gain_lo": 0.05419603143340967,
+   "other_gates_pass": false,
+   "failed_other": [
+    "alpaca_nll"
+   ],
+   "q5": {
+    "q5_loop": false,
+    "q5_hit_limit": false,
+    "q5_thai_ratio": true,
+    "q5_all": false
+   },
+   "all_pass": false,
+   "rp": {
+    "n": 200,
+    "loop": 35,
+    "hit": 47,
+    "eos": 153,
+    "thai": 0.9507700812353415,
+    "median_eos_len": 385.0
+   },
+   "greedy": {
+    "n": 200,
+    "loop": 141,
+    "hit": 128,
+    "eos": 72,
+    "thai": 0.9449842716549436,
+    "median_eos_len": 426.0
+   }
+  }
+ ],
+ "base_rp": {
+  "n": 200,
+  "loop": 0,
+  "hit": 8,
+  "eos": 192,
+  "thai": 0.9273780349190557,
+  "median_eos_len": 610.0
+ },
+ "base_greedy": {
+  "n": 200,
+  "loop": 13,
+  "hit": 36,
+  "eos": 164,
+  "thai": 0.9043394740354258,
+  "median_eos_len": 624.5
+ },
+ "missing": []
+}

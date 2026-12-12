@@ -1,0 +1,378 @@
+{
+ "id": "LOCAL-FT-D3-ANCHORED-SFT",
+ "status": "FROZEN 2026-11-13 (D3: code_sha256 below; THRESHOLD-LOCK at threshold_lock_commit 78bb857; FREEZE 3632c57; deviations D3 and D4 (DEVIATIONS.md) re-hashed locked blocks and code, old/new sha in 'deviations'; Fable review c0a7ffa fixes 1-10 applied)",
+ "date_draft": "2026-11-13",
+ "human_text": "PREREG_D3_2026-11-13.md (same folder; PREREG_D3_DRAFT_2026-11-13.md is the superseded draft). Code reads this file; text and code must not drift.",
+ "design_source": "40_LOOP_ROOTCAUSE_2026-11-13.md section 4.1 (owner approved D3 go, DECISIONS.md faa9759)",
+ "base": "Qwen/Qwen3.5-0.8B",
+ "fallback_base": "Qwen/Qwen2.5-1.5B-Instruct (with the anchored recipe, not the D1 recipe; owner decision, not automatic)",
+ "offline": true,
+ "disclosure": "The recipe changes were chosen after looking at D1/D1b data (30_D1_RESULTS, 31_D1_DIAGNOSIS, 40_LOOP_ROOTCAUSE). The fresh q5 draw (seed 3) and the SD pool (seed 4) were computed once in a CPU preview before the freeze and their task mix and prompt lengths were looked at; these are the only seeds tried and no model output exists on either. rp 1.1 as the gated decoding is inherited from D2. One training seed; seed 2 is pre-registered as chain 3 (owner approval). Hygiene drops 1,038 truncated (mostly long-Input) rows that D1 trained on; q1 contains such rows, so part of any A-vs-D1 q1 difference is this.",
+ "data": {
+  "seed_train": 1,
+  "seed_eval": 0,
+  "seed_lora_init": 0,
+  "seed_q5_d3": 3,
+  "seed_sd_pool": 4,
+  "n_q1": 500,
+  "n_alpaca": 300,
+  "n_q5_d3": 200,
+  "train_maxlen": 1024,
+  "eval_maxlen": 2048,
+  "q1_rows": "identical to D1 (ft_lib.make_splits with the D1 seeds); 459 of 500 rows usable (41 have no output span)",
+  "q5_d3_rule": "WangchanThaiInstruct test rows; not a D1 q1 or D1 q5 index; empty Input and Instruction <= 300 chars (D1 q5 rule); normalised Instruction text not equal to any D1 q1/q5 instruction text and not equal to any train-split instruction text; duplicate texts inside the candidate list removed (first kept); random.Random(seed_q5_d3).sample(candidates, n_q5_d3)",
+  "pool_start_position": 20000,
+  "sd_pool_rule": "train-split rows at train_order positions >= pool_start_position (never reached by the A or B plan, asserted); normalised Instruction text not equal to any test-split instruction text; normalised user text (Instruction [+ Input]) not equal to any user text at train_order positions < pool_start_position; prompt tokens <= sd_max_prompt_tokens; order = random.Random(seed_sd_pool).shuffle; first n_sd_pool rows",
+  "sd_max_prompt_tokens": 512,
+  "n_sd_pool": 2500,
+  "sd_shard_size": 250,
+  "sd_max_shards": 10
+ },
+ "self_distillation": {
+  "model": "the base model itself, adapter-free, bf16, thinking off, same chat template as training",
+  "decoding": "greedy, repetition_penalty 1.1 (the D2 deliverable decoding; base rp loop 0/200 and hit 8/200 on the D1 q5 prompts), eos_token_id [248046, 248044] passed explicitly",
+  "cap_rule": "per generation batch max_new_tokens = train_maxlen - (longest prompt in the batch), so a kept answer + <|im_end|> always fits the 1024 training window",
+  "batch_size": 25,
+  "batch_size_note": "DEVIATION D3 (DEVIATIONS.md): 50 -> 25 after sdgen1 died twice with 'CUDA error: unknown error' (WSL oversubscription, dmesg dxgkio_make_resident -12). Shard 0 was generated at bs 50 before the deviation and is kept. Halving on CUDA OOM stays; it now fires because of generation.cuda_memory_fraction. The budget estimate always assumed bs 25.",
+  "filters_in_order": [
+   "F1 no EOS within the batch cap (hit) -> drop",
+   "F2 frozen loop detector (ft_lib.loop_flag: >= 50 tokens, < 50% distinct 10-grams) -> drop",
+   "F3 tail repeat: the last 10-gram occurs >= 3 times in the answer -> drop",
+   "F4 fewer than 8 generated tokens -> drop",
+   "F5 text contains '<think' or '<|' -> drop",
+   "F6 Thai-script ratio of the answer < 0.5 while the reference Output's Thai ratio >= 0.5 -> drop",
+   "F7 hygiene re-encode (prompt + re-tokenised answer + <|im_end|> > 1024) -> drop"
+  ],
+  "target_kept_real_tokens": 1050000,
+  "stop_rule": "shards are generated in pool order; after each shard the kept real tokens (prompt + answer + <|im_end|>, re-encoded) are summed over all shards so far; generation stops when the sum >= target_kept_real_tokens or after sd_max_shards shards",
+  "mix_fraction_tokens": 0.25,
+  "mix_rule": "Arm B order = interleave(hygienic Wangchan rows in Arm A order, kept SD rows in pool order) with frac_eff = min(0.25, kept SD real tokens after hygiene / plan target tokens): an SD row is taken next iff (SD tokens so far + its length) <= frac_eff x (all tokens so far + its length); otherwise the next Wangchan row. A shortfall is thus spread over the whole plan (Fable fix 6). Replacement design: B has the same token budget as A (about 3M Wangchan + about 1M SD tokens); steps and the decay end are computed per arm and both step counts are reported.",
+  "invalid_dose_share": 0.15,
+  "caveat": "B differs from A by a bundle: (a) 25% of tokens are base answers, (b) 25% fewer target tokens, (c) the answers are rp-decoded and loop-filtered (B may distil the repetition penalty into the weights), (d) about 2,000 extra distinct prompts. D3 does not separate these."
+ },
+ "training": {
+  "peft": "LoRA, bf16 frozen base, fp32 adapter params, bf16 autocast (as D1)",
+  "rank": 16,
+  "alpha": 32,
+  "dropout": 0.0,
+  "target_modules": [
+   "q_proj",
+   "k_proj",
+   "v_proj",
+   "o_proj",
+   "gate_proj",
+   "up_proj",
+   "down_proj",
+   "in_proj_qkv",
+   "in_proj_z",
+   "out_proj"
+  ],
+  "arms": {
+   "A": "Wangchan only",
+   "B": "75% Wangchan + 25% self-distilled base answers (by real tokens)"
+  },
+  "peak_lr": 0.0001,
+  "warmup_steps": 20,
+  "schedule": "linear warm-up over 20 steps, then linear decay to 0 at the optimizer step where the 4M checkpoint is reached (computed per arm from its own plan)",
+  "eos_weight": 3.0,
+  "loss": "sum_i w_i * NLL_i / sum_i w_i over the supervised tokens of the optimizer step; w = eos_weight at the final supervised position of each row (the appended <|im_end|>), 1 elsewhere",
+  "hygiene": "drop every row whose prompt + Output + <|im_end|> exceeds train_maxlen (D1 cut the tail; D3 drops the row). Applies to Wangchan and SD rows.",
+  "optimizer": "AdamW betas (0.9,0.999) wd 0, grad clip 1.0 (as D1)",
+  "micro_budget_padded_tokens": 1024,
+  "micro_batches_per_step": 4,
+  "micro_note": "the D1 deviation-D1 setting (1024 x 4 = 4096 padded tokens per step) is the D3 setting from the start",
+  "chunk_rows": 128,
+  "token_unit": "real (non-pad) tokens after hygiene, prompt + output, base tokenizer (as D1)",
+  "checkpoints_M_tokens": [
+   1,
+   2,
+   4
+  ],
+  "gate_checkpoints_M_tokens": [
+   1,
+   4
+  ],
+  "primary_checkpoint_M": 4,
+  "lr_note": "Fable fix 2 (orchestrator decision): peak 1e-4 (D1's best and only measured LR) with linear decay; integrated LR about 50% of D1's 1e-4 arm. A differs from D1 in three things (decay, hygiene drop, EOS weight 3).",
+  "state_save_every_steps": 100,
+  "state_note": "state.pt (adapter + AdamW + counters) is also written every 100 optimizer steps inside a segment, so a shutdown loses at most 100 steps (about 205 s)",
+  "loss_chunk_tokens": 256,
+  "loss_chunk_note": "DEVIATION D4 (DEVIATIONS.md): vocab-projection/CE chunk 1024 (ft_lib default) -> 256 in the training loss only, so a ~1,000-token micro-batch fits under the 0.92 memory cap (trainA_4M OOM at 7.36 GiB allowed). Same per-token losses and gradients (unit-tested); evals keep ft_lib's frozen eval_nll."
+ },
+ "generation": {
+  "eos_token_ids": [
+   248046,
+   248044
+  ],
+  "eos_note": "<|im_end|> = 248046 = tokenizer eos; <|endoftext|> = 248044 = pad = text_config.eos_token_id. The snapshot has no generation_config.json, so a bare generate() would not stop at <|im_end|>. Every D3 generate call passes eos_token_id explicitly; every export writes generation_config.json with these ids.",
+  "q5_cap": 1024,
+  "q5_batch_size": 25,
+  "q5_decodings": {
+   "rp": 1.1,
+   "greedy": 1.0
+  },
+  "q5_gated_decoding": "rp",
+  "deliverable_decoding": "greedy + repetition_penalty 1.1, thinking off (D2)",
+  "cuda_memory_fraction": 0.92,
+  "cuda_memory_note": "DEVIATION D3: every GPU process (sdgen, train, eval, ship) calls torch.cuda.set_per_process_memory_fraction(0.92) before loading the model, so an over-large allocation raises OutOfMemoryError instead of silently spilling into WSL shared memory"
+ },
+ "quality_vector": {
+  "q1": "unchanged from D1 (held-out WangchanThaiInstruct NLL nats/char, same 500 rows)",
+  "gates_non_q5": "unchanged from D1: belebele_th, xcopa_th, xnli_th, belebele_en, mmlu_1000 (accuracy drop <= 3 pp, point estimate), alpaca NLL rise <= 0.01 nats/char (point estimate); same items, same prompt formats",
+  "q5": "D2 metrics on the NEW 200 prompts: cap 1024, frozen loop detector, hit-limit = no EOS within 1024, Thai ratio; counts out of 200; rp 1.1 gated, greedy reported",
+  "intervals_reported": "paired bootstrap 95% intervals (B 2000, seed 0) of each accuracy drop (items resampled) and of the alpaca NLL rise (rows resampled) are reported next to the point rules; not decisive"
+ },
+ "gates": {
+  "accuracy_drop_max_pp": 3.0,
+  "q4_nll_rise_max_nats_per_char": 0.01,
+  "q5_loop_max_rise_count": 5,
+  "q5_hit_max_rise_count": 5,
+  "q5_thai_ratio_max_drop": 0.05,
+  "q5_rule": "DECISIVE: the D2 point rule on integer counts, rp decoding, arm vs base: loop D <= 5 and hit D <= 5 and Thai drop <= 0.05 (Fable fix 1). TIER printed with every status, from the paired prompt-bootstrap 95% interval [lo, hi] of D: PASS-CONFIRMED (point pass and hi <= 5 on loop and hit), PASS-POINT (point pass otherwise), FAIL-CONFIRMED (lo > 5 on loop or hit), FAIL-POINT (point fail otherwise). Three-zone stays decisive for the factor test and the kill lines. Any written claim that the loop excess is 'removed' needs PASS-CONFIRMED or seed-2 replication; a ship on PASS-POINT is labelled provisional.",
+  "base_invalid_rp_loops": 20,
+  "q1_rule": "q1 gain lower 95% bound > 0 (D1 deliverable rule)",
+  "zones_measured_by_fable": "loop, base 0: arm 0-2 PASS-CONFIRMED tier, 3-11 unresolved, >= 12 FAIL-CONFIRMED; factor B-BETTER needs about A - B >= 8 with B near 0"
+ },
+ "bootstrap": {
+  "q1": {
+   "B": 2000,
+   "seed": 0,
+   "unit": "q1 rows resampled jointly (as D1)"
+  },
+  "q5_counts": {
+   "B": 10000,
+   "seed": 0,
+   "unit": "the 200 q5 prompts resampled jointly for the two models compared (paired)"
+  },
+  "ci": "percentile 2.5/97.5"
+ },
+ "arm_status": "PASS iff the q5 point rule passes AND all non-q5 gates pass AND q1 gain lower bound > 0; else FAIL. In practice the q1 and non-q5 items always passed in D1, so status is the q5 point rule; the tier is reported beside it.",
+ "factor_test": {
+  "contrast": "B vs A at 4M, same 200 prompts",
+  "statistic": "D_BA = loop(A) - loop(B), paired prompt bootstrap 95% interval (B 10000, seed 0)",
+  "zones": "B-BETTER iff lo > 0; A-BETTER iff hi < 0; else INCONCLUSIVE, sub-label EQUIVALENT iff -5 <= lo and hi <= 5",
+  "decisive_decoding": "rp (enters the outcome label)",
+  "greedy_secondary": "the same rule on greedy loops at 4M, pre-declared, reported as factor_greedy sub-label; does not change the label (Fable fix 4)",
+  "secondary_contrasts_reported_no_rule": [
+   "rp hit A-B at 4M",
+   "rp loop A-B at 1M (if the optional 1M q5 ran)",
+   "q1 gain A-B (paired q1 bootstrap)"
+  ],
+  "claim_wording": "B-FIXES-LOOPS means: replacing 25% of target tokens with filtered, rp-decoded base answers lowers rp loops at matched compute (one seed); the mechanism is not separated. Separating control (follow-up, not D3): Arm C = 75% target tokens with neutral filler, or SD from greedy (no-rp) targets."
+ },
+ "a_vs_d1": "recipe comparison only (three changes: decay, hygiene drop, EOS weight 3; peak LR equal). Reported: q1 gain A(4M) - D1 1e-4/4M (paired q1 bootstrap); the old D1-referenced 0.0403 threshold as a number; the REQUIRED d1ref step (D1 1e-4/4M adapter, rp, new prompts) calibrates the fresh prompt set against D1b's +16",
+ "outcome_labels": {
+  "order": "first match wins; evaluated at 4M; arm status = point rule (fix 1)",
+  "INVALID-BASE": "base rp loop count > 20 on the new prompts",
+  "INCOMPLETE": "a required result file is missing (base q1/gates/rp q5, A and B 4M q1/gates/rp q5)",
+  "INVALID-DOSE": "realized SD token share of Arm B at 4M < 0.15",
+  "BOTH-FIX": "A PASS and B PASS. Reading: LR-decay/hygiene/EOS recipe suffices; ship A (cheaper); no claim about anchoring",
+  "B-FIXES-LOOPS-1SEED": "B PASS, A FAIL, rp factor zone B-BETTER. Reading: claim_wording in factor_test; -1SEED until chain 3 replicates",
+  "B-PASS-FACTOR-UNRESOLVED": "B PASS, A FAIL, rp factor zone not B-BETTER. Reading: B usable, B-A difference not shown",
+  "A-ONLY-SD-HURTS-1SEED": "A PASS, B FAIL, rp factor zone A-BETTER. Reading: evidence against the anchoring reading of 40_ section 1g",
+  "A-PASS-FACTOR-UNRESOLVED": "A PASS, B FAIL, rp factor zone not A-BETTER. Reading: A usable; B merely missed",
+  "NEITHER-UNDERFIT": "A FAIL and B FAIL and fit_ratio_A = gain_A(4M)/0.0806 < 0.83. Reading: arms under-trained; next = more LR or tokens on 0.8B, not a base switch",
+  "NEITHER": "A FAIL and B FAIL, fit_ratio_A >= 0.83. Next step: see kill lines and neither_next_step",
+  "suffix_COSTLY": "appended to BOTH-FIX / B-FIXES-LOOPS-1SEED / B-PASS-FACTOR-UNRESOLVED when KILL-ANCHOR-COST fires",
+  "deliverable": "4M cells only (Fable fix 7): best = lower q1 of A_4M, B_4M among those with status PASS; PASS -> ship; ship.json says provisional unless the shipped cell's tier is PASS-CONFIRMED"
+ },
+ "kill_lines": {
+  "KILL-0.8B-RECIPE": "fires iff lo of D(B 4M rp loop - base) > 15 AND fit_ratio_A >= 0.83 -> stop recipe work on Qwen3.5-0.8B; next = Qwen2.5-1.5B-Instruct with the B recipe (owner decides). lo > 15 with fit_ratio_A < 0.83 -> SUPPRESSED-UNDERFIT; point > 15 with lo <= 15 -> KILL-INCONCLUSIVE (does not fire)",
+  "KILL-ANCHOR-COST": "fires iff the upper 95% bound of the paired q1 bootstrap of gain_B - 0.75 x gain_A at 4M is < 0 (SD costs too much target fit relative to A; dilution alone predicts about 0.96). point < 0 <= hi -> INCONCLUSIVE (does not fire). The D1-referenced 0.5 x 0.0806 = 0.0403 is reported only (it could not fire: D1's weakest checkpoint gained 0.049)"
+ },
+ "d1_reference": {
+  "q1_base": 0.4931421776944737,
+  "q1_gain_lr1e-4_4M": 0.08060435771518659,
+  "q1_gain_lr1e-4_4M_ci": [
+   0.07647139895178245,
+   0.0850315236210328
+  ],
+  "d1b_rp_lr1e-4_4M": {
+   "loop": 16,
+   "hit": 19,
+   "eos": 181
+  },
+  "d1b_rp_base": {
+   "loop": 0,
+   "hit": 8,
+   "eos": 192
+  },
+  "d1b_greedy_lr1e-4_4M": {
+   "loop": 121,
+   "hit": 120
+  },
+  "d1b_greedy_base": {
+   "loop": 13,
+   "hit": 36
+  },
+  "note": "D1/D1b numbers are on the OLD q5 prompts; they are context, never a D3 gate"
+ },
+ "predictions_ours": {
+  "label": "our odds [P], copied or derived from 40_LOOP_ROOTCAUSE section 3; not evidence",
+  "P1": {
+   "text": "B rp loop within base + 5 at 4M (d2_point)",
+   "p": 0.55,
+   "source": "rank 1"
+  },
+  "P2": {
+   "text": "B greedy loop <= 40/200 at 4M",
+   "p": 0.4,
+   "source": "rank 1"
+  },
+  "P3": {
+   "text": "B q1 gain at 4M >= 0.7 x 0.0806 = 0.0564",
+   "p": 0.65,
+   "source": "rank 1"
+  },
+  "P4": {
+   "text": "A greedy loop at 4M > 3 x base greedy loop",
+   "p": 0.8,
+   "source": "rank 3 'greedy still >> base', adapted to A"
+  },
+  "P5": {
+   "text": "A rp loop within base + 5 at 4M (d2_point)",
+   "p": 0.3,
+   "source": "derived: rank 3 gives 35% for rp loop <= 10 at 5e-5/8M; A has half the tokens"
+  },
+  "P6": {
+   "text": "only if the optional d1ref step ran: A rp hit at 4M <= d1ref rp hit - 3 on the new prompts (recipe comparison, four changes at once; not a factor test)",
+   "p": 0.5,
+   "source": "rank 4 (rp hit -3 to -8)"
+  },
+  "note_lr": "P1-P6 are 40_'s odds, stated there for the 5e-5 design; not re-derived for peak 1e-4",
+  "fable_odds_with_fixes": {
+   "label": "Fable's odds (review c0a7ffa, column 'with fixes'), not evidence",
+   "INVALID-BASE": 0.02,
+   "INCOMPLETE": 0.1,
+   "INVALID-DOSE": 0.03,
+   "BOTH-FIX": 0.14,
+   "B-FIXES-LOOPS": 0.11,
+   "B-PASS-FACTOR-UNRESOLVED": 0.13,
+   "A-ONLY (both variants)": 0.04,
+   "NEITHER (incl. -UNDERFIT)": 0.43,
+   "INCONCLUSIVE": 0.0,
+   "deliverable_PASS": 0.4,
+   "deliverable_PASS_CONFIRMED": 0.15,
+   "KILL-0.8B-RECIPE_fires": 0.06,
+   "KILL-ANCHOR-COST_fires": 0.1,
+   "factor_B-BETTER_rp": 0.25,
+   "factor_B-BETTER_greedy": 0.5,
+   "workshop_note_reached": 0.15
+  }
+ },
+ "budget": {
+  "per_chain_cap_s": 10800,
+  "chains": {
+   "chain1": "tests, split (CPU), SD shards (<= 10), train A 1M/2M/4M, base q5 rp, base gates, base q5 greedy",
+   "chain2": "tests, chain-1 leftovers, plan B (CPU), train B 1M/2M/4M, A/B 4M rp q5, A/B 4M gates, A/B 4M greedy, d1ref rp, A/B 2M q1, A/B 1M q1, verdict (CPU), ship (only on deliverable PASS); optional: A/B 1M gates, A/B 1M rp q5, A/B 1M greedy, verdict_final",
+   "chain3": "seed 2 (see seed2): tests, plans2 (CPU), train A2/B2 1M/2M/4M, A2/B2 4M rp q5, A2/B2 4M q1, verdict2 (CPU)"
+  },
+  "worst_case_required_s": {
+   "chain1": 10000,
+   "chain2": 8220,
+   "chain3": 7840,
+   "note": "PROJECTION = sum of the driver's required step estimates (chain 1 with all 10 SD shards; chain 2 incl. ship)"
+  },
+  "start_rule": "a step starts only if cap - used >= 1.2 x its estimate; otherwise STOP exit 42 (required step) or skip (optional step)",
+  "timeout_rule": "hard timeout = min(step timeout, cap - used)",
+  "measured_basis": "PREREG_D3 section 9 (D1 run.log/meta.json, D1b used.log and per-file seconds)",
+  "second_seed": "chain 3, conditional, owner approval"
+ },
+ "exit_codes": {
+  "driver": {
+   "0": "chain finished",
+   "1": "a step failed (nonzero rc, or killed externally before its timeout)",
+   "2": "usage / chain precondition (chain-1 inputs missing for chain 2/3)",
+   "4": "no owner approval file results/d3/APPROVED_<chain>",
+   "5": "prereg not FROZEN or lockcheck failed (locked blocks or code sha256 changed)",
+   "6": "chain3 not triggered by verdict.json",
+   "42": "STOP: cap rule",
+   "43": "a step was killed by its hard timeout (rc 124 or 137 with elapsed >= timeout - 2 s)"
+  },
+  "d3_run": {
+   "0": "ok (or nothing to do)",
+   "1": "uncaught exception",
+   "2": "argparse usage error",
+   "3": "precondition missing (input file absent)",
+   "4": "ship export check failed (a bare generate ran past an EOS)"
+  }
+ },
+ "review": "reviews/FABLE_D3_REVIEW_2026-11-13.md (c0a7ffa, FREEZE-AFTER-FIXES); fixes 1-10, should-fix state saving, answers to the 11 questions and Fable's probabilities adopted (orchestrator: fix 2 = peak LR 1e-4 AND keep the NEITHER-UNDERFIT guard; fix 8 = chain 3 written behind its own approval file)",
+ "frozen_draws": {
+  "q5_d3_idx_sorted_sha256": "a0fe69243c13c29f74e0b0a55a9bb801dc6f14eb47a289618ad2b1ac448543ce",
+  "sd_pool_in_pool_order_sha256": "8f94551acea468233534ee5faec51f3311b7b5c631a42a3737bce71b9a6f9c97",
+  "rule": "sha256 of json.dumps(list of ints); split asserts both before writing anything (Fable fix 9)",
+  "near_duplicates": "Fable measured (CPU): max character-3-gram cosine of each fresh q5 prompt vs all 32,207 train instructions: median 0.43, p90 0.60; 0 prompts >= 0.9, 2 >= 0.8, 7 >= 0.7 (D1 q5 set: 0.43 / 0.61, 0 / 0 / 5). Exact-match exclusion judged sufficient."
+ },
+ "kill_lines_params": {
+  "recipe_loop_lo": 15,
+  "fit_ratio_min": 0.83,
+  "fit_ref_gain": 0.08060435771518659,
+  "anchor_cost_factor": 0.75,
+  "fit_ratio_note": "0.83 = 0.0666/0.0806, D1 1e-4 at 1M"
+ },
+ "neither_next_step": "NEITHER with no kill fired (B about 12-23 rp loops over base): owner chooses between the Qwen2.5-1.5B-Instruct fallback with the B recipe and one KL-to-base arm (40_ rank 2); no third data-mix attempt on 0.8B",
+ "seed2": {
+  "chain": "chain3 in queue_d3.sh, own approval file results/d3/APPROVED_chain3, own counter, cap 10800 s; refuses (exit 6) unless verdict.json seed2_triggered is true",
+  "trigger": "outcome label is a factor label (B-FIXES-LOOPS-1SEED, A-ONLY-SD-HURTS-1SEED, with any suffix) or a factor-unresolved label (B-/A-PASS-FACTOR-UNRESOLVED; our operationalisation of Fable's 'or INCONCLUSIVE', since fix 1 removed that label)",
+  "design": "data-order seed 2 (the hygienic Wangchan rows at train_order positions < 20,000 re-shuffled with random.Random(2), chunk/micro-batch seed 2; the same kept SD rows re-ordered with Random(2); same frac_eff rule) and LoRA init seed 1; both arms; train to 4M; evaluate 4M rp q5 + q1 only; base evals reused from seed 1",
+  "rule": "replicated iff seed 2's point D_BA has the same sign as seed 1's factor direction and the seed-pooled paired bootstrap (prompts resampled, D summed over both seeds) has lo > 0 (B direction) or hi < 0 (A direction); then -1SEED becomes -2SEED, else the label gets -NOT-REPLICATED",
+  "estimate_s": "tests 60 + plans 240 + train 2 x 2,900 + rp q5 2 x 720 + q1 2 x 120 + verdict 60 = 7,840",
+  "deliverable": "not needed for the deliverable (one exported model passing its gates is a fact about that artefact)"
+ },
+ "env_drift": "flag ENV-DRIFT (does not block) iff |base q1(D3) - 0.49314| > 5e-4 or any base accuracy item count differs from D1's base by more than one item; if flagged, D1 reference numbers (0.0806, fit_ratio_A, the a_vs_d1 comparison) are marked not comparable",
+ "locked_sha256": "6379f6d0380e2a80009f0030899df1b2f2d435cfeccc827f8dcad487159f48e3",
+ "code_sha256": {
+  "scripts/d3_lib.py": "bcad277ecd95e30ccce6c3583bfc821de31e42807a2aa30b5fc7879c3733544d",
+  "scripts/d3_run.py": "5e47979599234efb8e6b5ea311e972c2b9b8521d0e9f5d19950cea25f2a668cf",
+  "scripts/d3_lock.py": "dc13e4556231102ffd96cc26dbb2dfe335c7d75ed1ae8aad52b3506edc8be66f",
+  "scripts/queue_d3.sh": "4f185150073161ebb3adbd44bea4aa05c968ec930ef5605fae00da681c8b0a48",
+  "scripts/test_d3.py": "d13b23cdc67567f0aa9cddec6f2020678461b09d2b301373e698604d969ea6e6",
+  "scripts/ft_lib.py": "e1658c716b9d296d128005c92dfb273078cd9a1da273ab0c61e5ab7935b9fa70",
+  "prereg.json": "83844c5b1a8628d6670a2affa421089b57dbb10ee0ce587b9d02348f5e43e1b6"
+ },
+ "threshold_lock_commit": "78bb857",
+ "deviations": [
+  {
+   "id": "D3",
+   "date": "2026-11-13",
+   "doc": "DEVIATIONS.md D3",
+   "what": "self_distillation.batch_size 50 -> 25; generation.cuda_memory_fraction 0.92 (new); d3_lib.cap_cuda_memory + call in d3_run.new_model; test in test_d3",
+   "why": "sdgen1 failed twice (985 s rc 1, 406 s rc 1) with torch.AcceleratorError 'CUDA error: unknown error'; dmesg dxgkio_make_resident Ioctl failed -12 (WSL GPU residency ENOMEM): bs 50 x up to ~1024 new tokens oversubscribed the 8 GB card silently, so the OOM halving never fired",
+   "data_before": "split, plan_A, sd/shard_0.json (250 prompts at bs 50, 215 kept, 956 s); no other D3 data; no model output on q5 prompts",
+   "locked_sha256_old": "e6c883994bf956a7cdf6fa440504437cbe00a9f9254b6aa38c1b2e8b1a78d06a",
+   "locked_sha256_new": "520f8610efbd1d1eec49827ea9984e7cee9b0cce032ae95a402f11d16c5ad8b9",
+   "code_sha256_old": {
+    "scripts/d3_lib.py": "ff7cd67d12bc5e7338fa2c3b25efc0b062938602fdb5bbbdd837f844044ff155",
+    "scripts/d3_run.py": "b837a40714c5ba589db9bd02561e396712249bfe0ef4ddf4338ddf3f5bbff962",
+    "scripts/test_d3.py": "03f061beebb04fa66b5759390b3ca39208e626e2555b1fb690439b299064680f"
+   },
+   "code_sha256_new": {
+    "scripts/d3_lib.py": "4e7a11e45c964ae6d1a027f24cca0db12afa9f51ad59434e9477b8f42399789c",
+    "scripts/d3_run.py": "5e47979599234efb8e6b5ea311e972c2b9b8521d0e9f5d19950cea25f2a668cf",
+    "scripts/test_d3.py": "5bbe36c6d150e1854fdfd1874ce8f1015f6d61b0e175e27e7bb3b0f20f4797e7"
+   },
+   "threshold_lock_commit_unchanged": "78bb857"
+  },
+  {
+   "id": "D4",
+   "date": "2026-11-13",
+   "doc": "DEVIATIONS.md D4",
+   "what": "training.loss_chunk_tokens 256 (new); d3_lib.weighted_nll passes it to ft_lib.per_token_nll (was the default 1024); the 0.92 CUDA cap of D3 stays for all GPU processes; tests in test_d3.DeviationD4",
+   "why": "trainA_4M died with torch.OutOfMemoryError (tried to allocate 898 MiB, 7.36 GiB allowed) in backward at step 701, after resuming at step 656; the 898 MiB is the fp32 logits of one ~950-token chunk",
+   "data_before": "sd shards 0-8 (sd.done: 9 shards, 1,127,243 kept tokens); Arm A ckpt_1M, ckpt_2M (trained without D4, chunk 1024); state.pt at step 700 (steps 657-700 trained without D4); no evals, no q5 output",
+   "resume": "state.pt holds step 700 (the pre-registered every-100-steps save overwrote the step-656 state); resuming continues from step 700",
+   "locked_sha256_old": "520f8610efbd1d1eec49827ea9984e7cee9b0cce032ae95a402f11d16c5ad8b9",
+   "locked_sha256_new": "6379f6d0380e2a80009f0030899df1b2f2d435cfeccc827f8dcad487159f48e3",
+   "code_sha256_old": {
+    "scripts/d3_lib.py": "4e7a11e45c964ae6d1a027f24cca0db12afa9f51ad59434e9477b8f42399789c",
+    "scripts/test_d3.py": "5bbe36c6d150e1854fdfd1874ce8f1015f6d61b0e175e27e7bb3b0f20f4797e7"
+   },
+   "code_sha256_new": {
+    "scripts/d3_lib.py": "bcad277ecd95e30ccce6c3583bfc821de31e42807a2aa30b5fc7879c3733544d",
+    "scripts/test_d3.py": "d13b23cdc67567f0aa9cddec6f2020678461b09d2b301373e698604d969ea6e6"
+   },
+   "threshold_lock_commit_unchanged": "78bb857"
+  }
+ ]
+}

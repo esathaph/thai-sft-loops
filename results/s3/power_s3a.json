@@ -1,0 +1,169 @@
+{
+ "label": "EXPLORATORY power (design input, no data)",
+ "S": 400,
+ "B": 1000,
+ "seed": 0,
+ "rows": [
+  {
+   "n": 14,
+   "r_gl": -0.6,
+   "r_dg": -0.3,
+   "pc": 0.0,
+   "spearman_ok": 0.0375,
+   "partial_ok": 0.0275,
+   "both": 0.015,
+   "r_dl": 0.18
+  },
+  {
+   "n": 14,
+   "r_gl": -0.6,
+   "r_dg": -0.3,
+   "pc": 0.3,
+   "spearman_ok": 0.1875,
+   "partial_ok": 0.1275,
+   "both": 0.0975,
+   "r_dl": 0.40894540834006693
+  },
+  {
+   "n": 14,
+   "r_gl": -0.6,
+   "r_dg": -0.3,
+   "pc": 0.5,
+   "spearman_ok": 0.355,
+   "partial_ok": 0.2875,
+   "both": 0.2075,
+   "r_dl": 0.5615756805667782
+  },
+  {
+   "n": 14,
+   "r_gl": -0.6,
+   "r_dg": -0.3,
+   "pc": 0.7,
+   "spearman_ok": 0.675,
+   "partial_ok": 0.5925,
+   "both": 0.525,
+   "r_dl": 0.7142059527934894
+  },
+  {
+   "n": 14,
+   "r_gl": -0.6,
+   "r_dg": -0.6,
+   "pc": 0.0,
+   "spearman_ok": 0.125,
+   "partial_ok": 0.0175,
+   "both": 0.015,
+   "r_dl": 0.36
+  },
+  {
+   "n": 14,
+   "r_gl": -0.6,
+   "r_dg": -0.6,
+   "pc": 0.3,
+   "spearman_ok": 0.4075,
+   "partial_ok": 0.14,
+   "both": 0.1325,
+   "r_dl": 0.552
+  },
+  {
+   "n": 14,
+   "r_gl": -0.6,
+   "r_dg": -0.6,
+   "pc": 0.5,
+   "spearman_ok": 0.6075,
+   "partial_ok": 0.28,
+   "both": 0.2725,
+   "r_dl": 0.6799999999999999
+  },
+  {
+   "n": 14,
+   "r_gl": -0.6,
+   "r_dg": -0.6,
+   "pc": 0.7,
+   "spearman_ok": 0.9,
+   "partial_ok": 0.6125,
+   "both": 0.6,
+   "r_dl": 0.8079999999999999
+  },
+  {
+   "n": 24,
+   "r_gl": -0.6,
+   "r_dg": -0.3,
+   "pc": 0.0,
+   "spearman_ok": 0.01,
+   "partial_ok": 0.015,
+   "both": 0.0025,
+   "r_dl": 0.18
+  },
+  {
+   "n": 24,
+   "r_gl": -0.6,
+   "r_dg": -0.3,
+   "pc": 0.3,
+   "spearman_ok": 0.1125,
+   "partial_ok": 0.2675,
+   "both": 0.085,
+   "r_dl": 0.40894540834006693
+  },
+  {
+   "n": 24,
+   "r_gl": -0.6,
+   "r_dg": -0.3,
+   "pc": 0.5,
+   "spearman_ok": 0.3475,
+   "partial_ok": 0.5725,
+   "both": 0.305,
+   "r_dl": 0.5615756805667782
+  },
+  {
+   "n": 24,
+   "r_gl": -0.6,
+   "r_dg": -0.3,
+   "pc": 0.7,
+   "spearman_ok": 0.73,
+   "partial_ok": 0.9125,
+   "both": 0.715,
+   "r_dl": 0.7142059527934894
+  },
+  {
+   "n": 24,
+   "r_gl": -0.6,
+   "r_dg": -0.6,
+   "pc": 0.0,
+   "spearman_ok": 0.075,
+   "partial_ok": 0.025,
+   "both": 0.02,
+   "r_dl": 0.36
+  },
+  {
+   "n": 24,
+   "r_gl": -0.6,
+   "r_dg": -0.6,
+   "pc": 0.3,
+   "spearman_ok": 0.3025,
+   "partial_ok": 0.235,
+   "both": 0.16,
+   "r_dl": 0.552
+  },
+  {
+   "n": 24,
+   "r_gl": -0.6,
+   "r_dg": -0.6,
+   "pc": 0.5,
+   "spearman_ok": 0.6025,
+   "partial_ok": 0.5675,
+   "both": 0.46,
+   "r_dl": 0.6799999999999999
+  },
+  {
+   "n": 24,
+   "r_gl": -0.6,
+   "r_dg": -0.6,
+   "pc": 0.7,
+   "spearman_ok": 0.9475,
+   "partial_ok": 0.8875,
+   "both": 0.86,
+   "r_dl": 0.8079999999999999
+  }
+ ],
+ "rule": "pass = Spearman(drift, loops) >= 0.6 AND adapter-bootstrap 95% CI of partial Spearman(drift, loops | gain) has lo > 0"
+}

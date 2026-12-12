@@ -1,0 +1,408 @@
+{
+ "id": "LOCAL-FT-D3b-KL-TO-BASE",
+ "status": "FROZEN 2026-11-14 (D3b: code_sha256 below; THRESHOLD-LOCK at threshold_lock_commit f270914; Fable review dd8a6ec must-fixes 1-6 + klgen applied)",
+ "date_draft": "2026-11-14",
+ "human_text": "PREREG_D3b_2026-11-14.md (same folder; PREREG_D3b_DRAFT_2026-11-14.md, 03fa0b8, is the superseded pre-review draft). Code reads this file; text and code must not drift.",
+ "design_source": "40_LOOP_ROOTCAUSE_2026-11-13.md section 3 rank 2 (token-level KL-to-base, LwF-style); owner decision 2026-11-14 option A after D3 = NEITHER (DECISIONS.md f074ed8, ledger E325, results/d3/verdict.json)",
+ "base": "Qwen/Qwen3.5-0.8B",
+ "offline": true,
+ "owner_decision": "ONE more attempt on Qwen3.5-0.8B with a KL-to-base regulariser on top of the D3 Arm A recipe. If the deliverable fails, LOCAL-FT is parked and written up; no further 0.8B attempt.",
+ "disclosure": "D3b is designed after D3's outcome (NEITHER, both arms +8 rp loops vs gate +5; greedy factor B-BETTER) was seen. lambda values were chosen from 40_ and the D3 dose (25% SD tokens), not tuned on data. The fresh q5b draw (seed 5) and the 30 blind positions (seed 6) were computed once in a CPU preview while drafting; only their sha256, candidate count, task mix and near-duplicate statistics were looked at; no model output exists on them. One training seed. Two KL arms are possible (sequential), so the deliverable has up to two shots; this is stated, not corrected. Reused D3 references (Arm A 4M adapter, base and A_4M q1/gates) were seen in D3. Post-review: the q5c replicate draw (seed 8) was computed once on CPU at the same time; only its sha256, candidate count, task mix and near-duplicate statistics were looked at. Fable measured on the D3 files that an arm exactly as loopy as Arm A passes the q5b point rule with P 0.18, and 0.05 after the pooled-400 replicate; it lands in the human band with P 0.29.",
+ "reuse": {
+  "rule": "Reuse a D3 result only where the inputs and the eval code are identical: q1, alpaca NLL and the five MC gates use the same items and the frozen ft_lib/d3_run eval path, so base and A_4M q1/gates are reused read-only from results/d3/eval. The q5 prompt set is NEW (q5b), so base and A_4M q5 (rp and greedy) are re-measured on q5b with the frozen d3_run cmd_eval path (d3b_run subclasses it unchanged). Arm A is not retrained: its 4M adapter is reused read-only. The KL arms train on the identical D3 plan_A.json (same rows, order, micro-batches, LR schedule, LoRA init seed 0), so KL vs A differs only in the loss term.",
+  "d3_plan_A_sha256": "046bf45c7f63bdd3d7f37b8fb7f71729fe29e7c9a72672a028324f37f86e154b",
+  "d3_split_sha256": "3734f1b5edebab98c7f03fb235104a1b4ea9523d1f064de37137b92cd129444c",
+  "d3_A_4M_adapter_sha256": "4694d70dc05145330c9c90358841ea0ae4a6a895ea37a172bac5120971166f87",
+  "d3_eval_sha256": {
+   "base/q1.json": "5c05a9d42bad6f1dac274fc9156c3ef0cfbadf92a4c75ebdc0c6d2d879b3b2ef",
+   "base/alpaca.json": "30ee0b12a31a5d3faae9289effe96b87912482aeff1f81f734a64fb37fbf23e8",
+   "base/belebele_th.json": "2fae4915f5177a491d0fbd6ef23c3b4529e4af1e2cbce02836c3adf3850f2e63",
+   "base/xcopa_th.json": "7f827b7352c0228b1d679d006752eac4e9d57bdc6003c6014363af6033e9f456",
+   "base/xnli_th.json": "3e1c43ef9c39339546f1374c2c90802838e43e5022b97c17787d96628b7a2b9a",
+   "base/belebele_en.json": "ed7fd68610830855db6ebc9cd9ccdfe5e5f1a2743d8933caa087dcebd1b7dfb0",
+   "base/mmlu_1000.json": "fee9d6199f03238ad5f6bc4e4497f303c5ac77d8e207c8866663ea39e2bef256",
+   "A_4M/q1.json": "fd93f85b234d5ea66fbebbc9b0a2f66d42569938bc867de7a75aa27fb20d4957",
+   "A_4M/alpaca.json": "49c6bacc14e127a9616b1eb48b97577052f212025b259ec3c30749800ae0c64f",
+   "A_4M/belebele_th.json": "743796b9ca55aa229a52c2e1728bb5bffbba6e189b86925ab3aa46d3dfacdd55",
+   "A_4M/xcopa_th.json": "f66168fa701db97f1676ba1404f8c18a7d0105d5b6165226ad14b94952a01fd7",
+   "A_4M/xnli_th.json": "d4259f8435dcb066cb0d6e138460d0ea133ff04119acf521f0ff6b1c5f835f9c",
+   "A_4M/belebele_en.json": "bb0d38aaaa59ec2fce505dcd65dfcd593570006165315ef25ef0a699a9a994da",
+   "A_4M/mmlu_1000.json": "fa0f07a8c6508d1875dc6ae554f61aa0e8c52e8e36a710eee243bde87810a879"
+  },
+  "a_training_note": "D3 Arm A 4M was trained with loss chunk 1024 for steps 1-700 and chunk 256 after (deviation D4, resumed from the clean step-700 state). The KL arms use chunk 256 throughout. Per-token losses are chunk-invariant up to kernel rounding (test_d3.DeviationD4)."
+ },
+ "data": {
+  "seed_q5_d3b": 5,
+  "n_q5_d3b": 200,
+  "q5_d3b_rule": "WangchanThaiInstruct test rows; empty Input and Instruction <= 300 chars (D1/D3 q5 rule); not a D1 q1, D1 q5 or D3 q5 index; normalised Instruction text not equal to any D1 q1/q5 or D3 q5 instruction text, to any train-split instruction text, or to any D3 SD-pool user text; duplicate texts inside the candidate list removed (first kept); random.Random(seed_q5_d3b).sample(candidates, n_q5_d3b), stored sorted",
+  "seed_blind_positions": 6,
+  "n_blind": 30,
+  "blind_rule": "sorted(random.Random(seed_blind_positions).sample(range(n_q5_d3b), n_blind)): positions into the sorted q5b list",
+  "split_file_note": "results/d3b/split.json stores the q5b indices under BOTH q5_d3b_idx and q5_d3_idx: the frozen d3_run cmd_eval reads the key q5_d3_idx, and reusing it unchanged is what makes the eval code identical",
+  "seed_q5_d3c": 8,
+  "n_q5_d3c": 200,
+  "q5_d3c_rule": "the q5_d3b_rule with the q5b indices and texts added to the exclusions; random.Random(seed_q5_d3c).sample(candidates, n_q5_d3c), stored sorted. Used only for the pooled-400 replicate of a PASS-POINT cell (replicate block)"
+ },
+ "frozen_draws": {
+  "q5_d3b_idx_sorted_sha256": "f90c99b9b1fecb1f3ffd03bd09db24f643b23e552f13db2946766be95d98afaf",
+  "blind_positions_sha256": "49427deb294e8c9dadce292ae1cd23a410120aa9c2991e5d66c815f6c83c5634",
+  "rule": "sha256 of json.dumps(list of ints) (d3_lock.list_sha); split3b asserts all three before writing anything",
+  "preview": {
+   "date": "2026-11-14",
+   "n_candidates": 2943,
+   "n_candidates_note": "3,143 D3 candidates minus the 200 D3 q5 prompts; the SD-pool text exclusion removes no further row (SD prompts are train-split texts, already excluded)",
+   "task_mix": {
+    "Open QA": 72,
+    "Classification": 56,
+    "Creative writing": 35,
+    "Brainstorming": 37
+   },
+   "instruction_chars_median": 85,
+   "near_dup_char3_cos_vs_train_instructions": {
+    "median": 0.453,
+    "p90": 0.618,
+    "n_ge_0.9": 0,
+    "n_ge_0.8": 2,
+    "n_ge_0.7": 9
+   },
+   "near_dup_char3_cos_vs_D1_and_D3_q5": {
+    "median": 0.304,
+    "p90": 0.457,
+    "n_ge_0.9": 0,
+    "n_ge_0.8": 0,
+    "n_ge_0.7": 1
+   },
+   "note": "count-vector char-3-gram cosine (d3b_lib.char3_max_cos); D3 set vs train was 0.43 / 0.60 / 0 / 2 / 7. Exact-match exclusion judged sufficient. Only these statistics and the sha256 were looked at."
+  },
+  "q5_d3c_idx_sorted_sha256": "d72d698b54b33ba4b07baab49e1f21900e49e10beb9fb34708e3e8b6f3f21494",
+  "preview_q5c": {
+   "date": "2026-11-14",
+   "n_candidates": 2743,
+   "overlap_with_q5b": 0,
+   "task_mix": {
+    "Open QA": 76,
+    "Classification": 61,
+    "Brainstorming": 36,
+    "Creative writing": 26,
+    "Closed QA": 1
+   },
+   "instruction_chars_median": 84,
+   "near_dup_char3_cos_vs_train_instructions": {
+    "median": 0.46,
+    "p90": 0.616,
+    "n_ge_0.9": 1,
+    "n_ge_0.8": 2,
+    "n_ge_0.7": 7
+   },
+   "near_dup_char3_cos_vs_D1_D3_q5_and_q5b": {
+    "median": 0.326,
+    "p90": 0.474,
+    "n_ge_0.9": 0,
+    "n_ge_0.8": 2,
+    "n_ge_0.7": 2
+   },
+   "note": "one q5c prompt has cosine >= 0.9 to a train instruction (not an exact match); exact-match exclusion kept as for D3/q5b. Only these statistics and the sha256 were looked at."
+  }
+ },
+ "kl": {
+  "lambdas": {
+   "K05": 0.5,
+   "K10": 1.0
+  },
+  "arm_order": [
+   "K10",
+   "K05"
+  ],
+  "sequential_rule": "Fable fix 1: K10 (lambda 1.0) is trained and evaluated first (chain 1). K05 (chain 2) is trained only if K10 4M is a deliverable-grade PASS (q5b status PASS and tier PASS-CONFIRMED, or PASS-POINT replicated on q5c; verdict.json k05_triggered). A triggered chain 2 is required for the label: declining it leaves the label INCOMPLETE, while the deliverable from chain 1 (K10) stands. If K10 is not a deliverable-grade PASS, LOCAL-FT parks after chain 1 (or after the human route). The deliverable therefore has ONE shot at pass/fail; K05 can only replace a K10 pass by a lower-q1 deliverable-grade pass.",
+  "lambda_choice": "Forward KL(p_base || p_theta) added with weight lambda is, per token, cross-entropy against the soft target (onehot + lambda p_base)/(1 + lambda), scaled by (1 + lambda): lambda 0.5 puts 1/3 of the target mass on the base distribution, lambda 1.0 puts 1/2 (Li & Hoiem's LwF default lambda_o = 1). lambda 0.1 (9%) is not run: D3 Arm B replaced 25% of target tokens with base answers and moved rp loops by 0 [-7, 7], so a 9% soft dose is predicted (ours) to be inert. 0.5 is the upper value of 40_ rank 2; 1.0 is the LwF default. K10 first (Fable fix 1): if lambda 1.0 does not bring loops under the gate, a lambda 0.5 pass would be noise under any dose-monotone reading; if K10 passes, K05 asks whether a lighter dose keeps the fix with more q1.",
+  "direction": "KL(p_base || p_theta), forward (mass-covering, the LwF / distillation direction), temperature 1",
+  "positions": "supervised positions only (Output tokens + <|im_end|>, the same positions as the CE term)",
+  "weights": "the same per-token weights as the CE term (w = 3 on the <|im_end|> label, 1 elsewhere)",
+  "loss": "sum_i w_i (CE_i + lambda KL_i) / sum_i w_i over the supervised tokens of the optimizer step; with lambda = 0 this is exactly the D3 Arm A loss (tested)",
+  "base_logits": "same micro-batch, forward with pm.disable_adapter() under torch.no_grad(); only the base hidden states at supervised positions are kept; base logits are recomputed per 256-token vocabulary chunk inside the checkpointed chunk function; no backward through the base path",
+  "logged": "per 20 steps: weighted CE, weighted KL, total loss, grad norm (pre-clip), lr; per checkpoint in meta.json: mean_wkl_last20, mean_wloss_last20, peak_gib, train_seconds",
+  "loss_scale_note": "not divided by (1 + lambda); AdamW is scale invariant except eps; the pre-clip grad norm is logged (Fable answer 5: leave). Temperature 1 (T = 2 moves weight to the 248k junk tail)."
+ },
+ "training": {
+  "inherits": "prereg_d3.json training block (Arm A) unchanged: LoRA r16/alpha32 on the same 10 modules, fp32 adapter, bf16 base, AdamW (0.9, 0.999) wd 0, clip 1.0, peak LR 1e-4, 20 warm-up steps, linear decay to 0 at the 4M step, EOS weight 3, hygiene drop, micro-batch 1024 x 4, state.pt every 100 steps and at each checkpoint, LoRA init seed 0",
+  "plan": "results/d3/plan_A.json read-only (sha256 in reuse.d3_plan_A_sha256; asserted at train time)",
+  "steps": {
+   "total": 1310,
+   "ckpt_1M": 329,
+   "ckpt_2M": 656,
+   "ckpt_4M": 1310
+  },
+  "checkpoints_M_tokens": [
+   1,
+   2,
+   4
+  ],
+  "gate_checkpoint_M": 4
+ },
+ "memory": {
+  "cuda_memory_fraction": 0.92,
+  "cuda_memory_note": "kept from D3 deviation D3 (read from prereg_d3.json generation.cuda_memory_fraction; d3_run.new_model applies it in every GPU process)",
+  "loss_chunk_tokens": 256,
+  "loss_chunk_note": "kept from D3 deviation D4 (read from prereg_d3.json training.loss_chunk_tokens); CE and KL share the chunk",
+  "measured_ce_peak_gib": 4.650356292724609,
+  "measured_ce_peak_source": "results/d3/arms/B/ckpt_4M/meta.json peak_gib (max of the chunk-256 checkpoints A_4M 4.647, B_4M 4.650); the chunk-1024 checkpoints peaked at 6.63-6.68",
+  "extra_fp32_chunk_buffers": 4,
+  "vocab": 248320,
+  "estimate_gib": {
+   "chunk_buffer_gib": 0.2368,
+   "extra_gib": 0.947,
+   "peak_gib": 5.6,
+   "label": "PROJECTION (d3b_lib.peak_estimate_gib): measured D3 chunk-256 CE peak 4.65 + 4 x 0.237 GiB fp32 [256 x 248,320] buffers = 5.60 GiB, against the 7.36 GiB cap (margin 1.76 GiB) and the 6.86 GiB memprobe limit",
+   "fable_range": "Fable counts 3-5 extra buffers: 5.4-5.8 GiB"
+  },
+  "cap_gib_measured": 7.36,
+  "cap_note": "allowed bytes at fraction 0.92 as printed by the D4 OOM message ('7.36 GiB allowed')",
+  "memprobe": {
+   "what": "GPU step before training: fresh model, the 8 largest micro-batches of plan_A (padded size, then real tokens) run as 2 optimizer steps of 4 micro-batches with the KL loss at lambda 1.0, AdamW step included; first at KL chunk 256, then (only if 256 is over the limit or OOMs) at chunk 128 in a fresh model; torch.cuda.max_memory_allocated AND max_memory_reserved recorded per attempt with seconds per step; nothing saved",
+   "n_microbatches": 8,
+   "limit_gib": 6.86,
+   "limit_rule": "attempt PASS iff no OutOfMemoryError and allocated peak <= 6.86 GiB (= 7.36 cap - 0.5 GiB). memprobe.json chosen_chunk = the first passing attempt (256, else 128; pre-authorised, Fable fix 4); training reads it. If neither passes, d3b_run exits 5 and the chain exits 1 before any training. The cap (0.92) acts on reserved memory; reserved is recorded, not gated."
+  },
+  "kl_chunk_fallback": 128,
+  "training_oom_rule": "pre-authorised (Fable fix 4, the deviation-D4 situation): an OutOfMemoryError during training at chunk 256 after a passed probe writes arms/<arm>/chunk128_resume.json (step, last state step, error) and d3b_run exits 6; the driver re-runs that train step ONCE; it resumes from state.pt (<= 100 steps lost) at chunk 128, recorded in meta.json (chunk, chunk128_resume). An OOM at chunk 128, or a second exit 6, is a failure (exit 1).",
+  "timing_rule_declined": "Fable should-fix 'fail the probe if the second step > 4.0 s' is NOT adopted: the probe steps are the 5th-8th largest micro-batches, which overstate the mean step; the projection max(probe s/step) x 1310 is recorded, and a segment killed at its timeout resumes from state.pt on re-issue (exit 43)."
+ },
+ "gates": {
+  "source": "identical to prereg_d3.json gates (asserted in test_d3b): rp q5 point rule loop D <= 5, hit D <= 5, Thai drop <= 0.05; accuracy drop <= 3 pp (point); alpaca NLL rise <= 0.01 nats/char (point); q1 gain lower 95% bound > 0; base invalid if base rp loop > 20",
+  "accuracy_drop_max_pp": 3.0,
+  "q4_nll_rise_max_nats_per_char": 0.01,
+  "q5_loop_max_rise_count": 5,
+  "q5_hit_max_rise_count": 5,
+  "q5_thai_ratio_max_drop": 0.05,
+  "base_invalid_rp_loops": 20,
+  "q5_reference": "base rp q5 on q5b (re-measured in D3b); q1 and non-q5 gates against the D3 base files (reused)",
+  "arm_status": "d3_lib.arm_status: PASS iff the q5 point rule passes AND all non-q5 gates pass AND q1 gain lower bound > 0; tier from d3_lib.q5_gate reported beside it",
+  "a_status_on_q5b": "A_4M status recomputed with the same rule: q5 on q5b vs base on q5b; non-q5 gates and q1 from the reused D3 files",
+  "always_pass_note": "the q1 lower bound and the non-q5 gates pass by construction in practice (A's gain 0.079 +- 0.004; KL moves toward the base): arm status is the q5 point rule alone"
+ },
+ "human_gate": {
+  "role": "SECONDARY deliverable gate (a 'source-masked read', not blind: base outputs are longer than A's on the same prompt 79% of the time on D3). Never changes the outcome label. Applies only when no KL cell passes the primary rule on q5b, a KL 4M cell is eligible, and no cell failed the q5c replicate.",
+  "eligibility": "a KL 4M cell is eligible iff its rp q5 point rule fails ONLY on loops and by at most 3 (loop D in {6, 7, 8}), hit D <= 5, Thai drop <= 0.05, every non-q5 gate passes, the q1 gain lower bound > 0, AND it has strictly fewer rp loops than A_4M on q5b (point F >= 1; Fable fix 3). A_4M is never eligible (its D3 result is known). If two cells are eligible, the one with fewer rp loops is shown (tie: lower q1).",
+  "max_loop_excess_over_gate": 3,
+  "items": "the rp 1.1 4M outputs of the chosen cell on the 30 frozen blind positions of q5b, plus the base rp 1.1 outputs on the same 30 prompts: 60 items, order shuffled with random.Random(7), opaque ids, source hidden; prompt and full output shown (no truncation: ending properly is part of the criterion)",
+  "n_items_per_source": 30,
+  "shuffle_seed": 7,
+  "scorer": "the owner (native Thai reader), blind, one pass, no re-scoring",
+  "usable_definition": "usable = you would accept this as an assistant's reply to this prompt with at most a few words edited. Factual accuracy is NOT judged. Not usable: off-topic, refusal, wrong language, repeated loop, garbage text, or cut off / not ending properly (the same sentence is on the page)",
+  "min_usable": 24,
+  "max_worse_than_base": 3,
+  "pass_rule": "PASS iff all 60 items are scored and KL usable (after the detector floor) >= 24 of 30 and (base usable - KL usable) <= 3, both after the floor",
+  "outcome": "PASS -> deliverable PASS via route secondary-human, written everywhere as 'PASS-SECONDARY (loop gate failed: +k)', never as loops fixed; always provisional; shipped by chain 'ship' (own approval file); FAIL -> deliverable FAIL -> PARK",
+  "primary_pass_note": "on a primary PASS the same page may be built and scored as a non-gating report; it cannot revoke the PASS",
+  "files": "results/d3b/human/page.html (what the owner opens), key.json (source per id; the owner must not open it), manifest.json; answers exported by the page as JSON (schema d3b-human-v1); d3b_human.py score writes human/human_result.json",
+  "band_disclosure": "the band's upper end (+8) equals D3's known Arm A result; an arm identical to A lands in the band with P ~0.29 (Fable), which is why F >= 1 is required. At n = 30 the read cannot see a 4% loop rate (about 1.2 looping items expected): it measures content, never loops",
+  "detector_floor": "items whose output is flagged loop or hit-limit by the frozen detectors count as not usable whatever the rater says (applied at scoring from key.json); raw and floored counts are both recorded",
+  "length_auc": "AUC of output length (base vs KL, 30 x 30 unpaired pairs, characters) recorded in manifest.json and human_result.json"
+ },
+ "bootstrap": {
+  "q1": {
+   "B": 2000,
+   "seed": 0
+  },
+  "q5_counts": {
+   "B": 10000,
+   "seed": 0
+  },
+  "note": "identical to prereg_d3.json bootstrap (d3_lib reads it)"
+ },
+ "factor_test": {
+  "contrast": "A_4M vs each KL arm at 4M on q5b, rp decoding, same 200 prompts",
+  "statistic": "F = loop(A) - loop(KL arm), paired prompt bootstrap 95% interval (B 10000, seed 0) via d3_lib.factor_zone",
+  "zones": "KL-BETTER iff lo > 0; A-BETTER iff hi < 0; else INCONCLUSIVE (EQUIVALENT sub-label iff inside [-5, 5])",
+  "greedy_secondary": "the same rule on greedy loops (factor_greedy), reported, never changes the label",
+  "dose_secondary": "if K10 ran: loop(K05) - loop(K10), rp and greedy, reported, no rule",
+  "multiplicity": "up to two KL arms are tested against A; no correction (stated)"
+ },
+ "outcome_params": {
+  "no_effect_max_point_gain": 2
+ },
+ "outcome_labels": {
+  "order": "first match wins; 4M; over the required arms (K10, plus K05 if triggered). A deliverable-grade K10 pass makes K05 required: until K05 has run the label is INCOMPLETE and verdict.json reports label_k10_only (no rule)",
+  "INVALID-BASE": "base rp loop count on q5b > 20",
+  "INCOMPLETE": "a required file is missing or changed: D3 reference files; base and A_4M rp q5b; A_4M klbase; for each required arm: 4M rp q5b, gates (incl. q1), klbase; and the q5c replicate of every required PASS-POINT cell",
+  "INVALID-ANCHOR": "every required KL arm has klbase(KL) >= klbase(A) (point): the regulariser did not move the model toward the base; the KL factor was not delivered",
+  "KL-PASS-A-ALSO-PASSES": "a KL arm PASSes and A_4M also PASSes on q5b. Reading: q5b is easier or A is borderline; KL's role is not identified. The KL cell is still a deliverable candidate (it passed its own pre-declared gate on fresh prompts)",
+  "KL-FIXES-1SEED": "a KL arm PASSes on q5b, A_4M FAILs on q5b, and the rp factor of a passing arm is KL-BETTER (needs the KL arm at about <= 1 loop when A has 8). Reading: outcome_readings",
+  "KL-PASS-FACTOR-UNRESOLVED": "a KL arm PASSes, A_4M FAILs, no passing arm has rp factor KL-BETTER. Reading: deliverable usable; KL-vs-A difference not shown",
+  "KL-HELPS-NOT-ENOUGH": "no KL arm PASSes; some KL arm has rp factor KL-BETTER. Reading: KL lowers rp loops but not to the gate",
+  "NO-EFFECT": "no KL arm PASSes, no arm KL-BETTER, and every arm's point F = loop(A) - loop(KL) <= 2 (sub-flag KL-WORSE if some arm is A-BETTER). Reading: 'no effect detected (about +-7 loops), not equivalence', unless every factor interval lies inside [-5, 5]",
+  "INCONCLUSIVE": "otherwise (no KL arm PASSes; some arm's point gain >= 3 but its interval includes 0). INCONCLUSIVE never counts as a pass and is never reported as evidence that KL works",
+  "suffix_COSTLY": "appended after the replicate suffix when KILL-KL-COST (factor 0.75) fires for the lead cell",
+  "evidence_rule": "only KL-FIXES-1SEED and KL-HELPS-NOT-ENOUGH may be written as 'KL lowers rp loops' (one seed, relative to the single D3 A run), and never with -NOT-REPLICATED or -REPLICATE-PENDING",
+  "suffix_replicate": "pass labels carry the grade of the lead cell (the primary deliverable cell, else the first passing cell): -CONFIRMED (tier PASS-CONFIRMED), -REPLICATED, -NOT-REPLICATED, -REPLICATE-PENDING"
+ },
+ "kill_lines": {
+  "PARK": "fires iff the deliverable verdict is FAIL (K10 not a deliverable-grade pass and the secondary gate not eligible or failed, or a q5b pass not replicated). Then LOCAL-FT is parked and written up (owner decision); no further 0.8B attempt and no new decoding tweak. The write-up lists as untested (not as follow-ups): KL at the model's own generated states (what 40_ section 1g calls for) and KL on the base's SD sequences (= D3 Arm B with soft targets)",
+  "KILL-KL-COST": "per KL 4M cell: fires iff the upper 95% bound of the paired q1 bootstrap of gain_KL - 0.75 x gain_A(4M) is < 0 (Fable fix 6; at 0.5 it could not fire for K05: fitting the mixture keeps >= 1/(1+lambda) of A's gain, 0.67 for K05, 0.50 for K10); point < 0 <= hi is INCONCLUSIVE. Suffix -COSTLY only; it does not block the deliverable. The retained fraction gain_KL/gain_A with its interval is reported in verdict.json and the ship note",
+  "MEMPROBE": "systems line: neither chunk 256 nor 128 passes the probe -> chain stops before training"
+ },
+ "kill_lines_params": {
+  "kl_cost_factor": 0.75
+ },
+ "deliverable": {
+  "candidates": "KL 4M cells of the required arms only (A_4M is never a candidate)",
+  "primary": "best = the lower-q1 cell among the candidates with grade CONFIRMED (tier PASS-CONFIRMED on q5b) or REPLICATED (PASS-POINT on q5b and the pooled-400 replicate passes) -> PASS, route primary, label 'PASS-PRIMARY (tier, grade)'; provisional unless PASS-CONFIRMED. A PASS-POINT cell whose replicate is not measured yet -> PENDING-REPLICATE. A NOT-REPLICATED cell -> deliverable FAIL, no human route",
+  "chain1_stands": "if K05 is triggered but not run, the K10 deliverable stands (missing K05 is listed); ship then runs via chain 'ship'",
+  "secondary": "human_gate, only if no candidate passes q5b, no replicate failed, and one cell is eligible",
+  "ship": "inherited d3_run cmd_ship unchanged (merged model + generation_config.json eos [248046, 248044], pad 248044, greedy, rp 1.1, cap 1024; merged q1 re-check; bare-generate stop check on 5 q5b prompts, exit 4 on past_eos); D3b then adds to ship.json: deliverable_label, route, grade, retained q1 fraction with interval, KL-cost zone, and for a PASS-POINT/secondary ship the false-pass note (A-like arm: 0.18 per draw, 0.05 after the replicate)"
+ },
+ "predictions_ours": {
+  "label": "our odds [P]; not evidence (post-review, K10 first)",
+  "P1": {
+   "text": "K10 4M PASSes the primary rule on q5b",
+   "p": 0.25
+  },
+  "P2": {
+   "text": "deliverable PASS via the primary route (CONFIRMED or REPLICATED)",
+   "p": 0.2
+  },
+  "P3": {
+   "text": "A_4M FAILs the rp point rule on q5b",
+   "p": 0.65
+  },
+  "P4": {
+   "text": "greedy factor KL-BETTER for K10 (only if the optional greedy steps ran)",
+   "p": 0.6
+  },
+  "P5": {
+   "text": "q1 gain K10 >= 0.75 x gain_A(4M)",
+   "p": 0.5
+  },
+  "P6": {
+   "text": "klbase(K10) <= 0.7 x klbase(A_4M)",
+   "p": 0.85
+  },
+  "P7": {
+   "text": "if K05 ran: rp loops K05 >= rp loops K10",
+   "p": 0.65
+  },
+  "P8": {
+   "text": "base rp loops on q5b <= 3",
+   "p": 0.85
+  },
+  "P9": {
+   "text": "klgen ratio K10/A > klbase ratio K10/A (the anchor is weaker on the model's own states)",
+   "p": 0.7
+  },
+  "fable_odds_with_fixes_1_3": {
+   "label": "Fable's odds (review dd8a6ec, column 'with fixes 1-3'), not evidence",
+   "INVALID-BASE": 0.02,
+   "INCOMPLETE": 0.07,
+   "INVALID-ANCHOR": 0.01,
+   "KL-PASS-A-ALSO-PASSES": 0.06,
+   "KL-FIXES-1SEED": 0.07,
+   "KL-PASS-FACTOR-UNRESOLVED": 0.19,
+   "KL-HELPS-NOT-ENOUGH": 0.03,
+   "NO-EFFECT": 0.38,
+   "INCONCLUSIVE": 0.17,
+   "deliverable_PASS_primary": 0.21,
+   "deliverable_PASS_secondary": 0.04,
+   "PARK": 0.66,
+   "INCOMPLETE_or_no_verdict": 0.09,
+   "prior_true_effect_stronger_arm": {
+    "none": 0.65,
+    "quarter": 0.15,
+    "halved": 0.13,
+    "nearly_removed": 0.07
+   }
+  }
+ },
+ "budget": {
+  "per_chain_cap_s": 10800,
+  "chains": {
+   "chain1": "tests, split3b (CPU: q5b + q5c), envcheck, base rp q5b, A_4M rp q5b, memprobe, train K10 1M/2M/4M, K10 4M rp q5b, K10 gates, A_4M and K10 klbase, K10 1M/2M q1, verdict (CPU), [base q5c, K10 q5c: only if K10 is PASS-POINT], verdict (CPU), A_4M and K10 klgen, verdict (CPU), human page build (CPU, only if PENDING-HUMAN); optional: base/A_4M/K10 greedy q5b, verdict. No ship in chain 1 (a deliverable-grade K10 pass triggers chain 2, which ships; if chain 2 is declined, chain 'ship' ships K10)",
+   "chain2": "tests, chain-1 leftovers, K05 trigger (exit 6 unless k05_triggered), train K05 1M/2M/4M, K05 4M rp q5b, gates, klbase, klgen, K05 1M/2M q1, verdict, [base q5c, K05 q5c: only if needed], verdict, ship (PASS only); optional: greedy leftovers + K05 greedy, verdict",
+   "ship": "needs human/human_result.json or verdict deliverable PASS: tests, verdict, ship"
+  },
+  "worst_case_required_s": {
+   "chain1": 8800,
+   "chain2": 6895,
+   "ship": 550,
+   "chain1_incl_optional": 10780,
+   "chain2_incl_optional": 9595,
+   "note": "PROJECTION = sum of the driver estimates, counting both conditional q5c replicate steps (1,200 s) as run; chain2 excludes chain-1 leftovers (they run first if chain 1 stopped). A pre-authorised chunk-128 retry of a train segment (<= 1,700 s) can push chain-1 steps into STOP 42; the leftovers then run first in chain 2, before its trigger. Expected: chain 1 only (about 2.3 h) when K10 is not a deliverable-grade pass (Fable: about 70% of cases)"
+  },
+  "train_s_per_step": "PROJECTION: D3 Arm A measured 1.32 s/step (1,726 train s / 1,310 steps), Arm B 1.69; the KL step adds one no-grad base forward (about 1/3 of forward+backward) and two extra vocabulary projections per chunk (base logits in forward and in the checkpoint recompute) -> about 1.9 s/step (memprobe records an upper bound); driver estimates use 2.5 s/step (B-like x 1.45) -> segments 850 / 850 / 1,700 s",
+  "start_rule": "a step starts only if cap - used >= 1.2 x its estimate; otherwise STOP exit 42 (required) or skip (optional)",
+  "timeout_rule": "hard timeout = min(step timeout, cap - used); exit 43 only if elapsed >= timeout - 2 s, otherwise an external kill is exit 1",
+  "seconds_rule": "every step appends 'name seconds rc' to results/d3b/<chain>_used.log, including failed and killed steps; an in-flight step at a shutdown is charged min(timeout, now - start)",
+  "locks": "GPU steps: flock gpu.lock flock cpu.lock timeout --signal=KILL; CPU steps (split3b, verdict, human build; light, < 2 GB RAM, run only between our GPU steps because the driver is sequential): flock cpucompute.lock timeout --signal=KILL; unit tests run first inside the GPU+CPU locks"
+ },
+ "exit_codes": {
+  "driver": {
+   "0": "chain finished",
+   "1": "a step failed (nonzero rc, incl. memprobe 5 and a second training exit 6) or was killed externally before its timeout",
+   "2": "usage / chain precondition (chain 2 without split.json; ship chain without human_result.json and without deliverable PASS)",
+   "4": "no owner approval file results/d3b/APPROVED_<chain>",
+   "5": "prereg_d3b not FROZEN or lockcheck failed",
+   "6": "chain 2 not triggered (K10 not a deliverable-grade PASS, or verdict missing); chain-1 leftovers listed before the trigger have run",
+   "42": "STOP: cap rule",
+   "43": "a step was killed by its hard timeout"
+  },
+  "d3b_run": {
+   "0": "ok (or nothing to do)",
+   "1": "uncaught exception",
+   "2": "usage error",
+   "3": "precondition missing (input absent or sha256 mismatch)",
+   "4": "ship export check failed (inherited)",
+   "5": "memprobe: neither chunk 256 nor 128 passes",
+   "6": "training OutOfMemoryError at chunk 256 after a passed memprobe: arms/<arm>/chunk128_resume.json written; the driver re-runs the step once at chunk 128 (pre-authorised)"
+  },
+  "d3b_human": {
+   "0": "ok (or not eligible: nothing built)",
+   "2": "usage",
+   "3": "precondition (missing files, invalid or incomplete answers, page/key mismatch)"
+  }
+ },
+ "env_check": {
+  "what": "required GPU step envcheck: regenerate base rp on the first generation batch of the D3 q5 prompts (the same 25 prompts in the same batch composition as D3's first batch) and compare token ids with results/d3/eval/base/q5_rp.json",
+  "rule": "ENV-DRIFT flag (does not block) iff any of the 25 token-id sequences differs; if flagged, every reused D3 file is marked 'reused under possible drift' in verdict.json",
+  "versions": "envcheck.json also records torch, transformers, torch CUDA and the NVIDIA driver versions"
+ },
+ "locked_sha256": "c2787e64d877602626d6205d57700676255a831d11e4768baa6b3952156dab88",
+ "code_sha256": {
+  "scripts/d3b_lib.py": "2c28a5a58a487b2d6bece732c88e7f6e13fd3c320c019a12715131b8bceb6ae8",
+  "scripts/d3b_run.py": "9c46c60dbdfc862699b2a5e9f649eb18c81496ec9512da917e72a95aa1e27c64",
+  "scripts/d3b_human.py": "9d9e94af90444290e7f4773b8d8fe5a9d30055281aab80e2f00a1074c1204ab3",
+  "scripts/d3b_lock.py": "4a484455bd63377a76c29ab3e72aa36329995146596be42b509d35b99a85c9b9",
+  "scripts/queue_d3b.sh": "37cb15bf266fdec98c000e1f12679a391bdcbd1c38a8348833b1577e77c1d289",
+  "scripts/test_d3b.py": "50bdfb4b3047bd82cacf2b311367d6eadab0889bb26bcd5a8e16159cdd22c82d",
+  "scripts/d3_lib.py": "bcad277ecd95e30ccce6c3583bfc821de31e42807a2aa30b5fc7879c3733544d",
+  "scripts/d3_run.py": "5e47979599234efb8e6b5ea311e972c2b9b8521d0e9f5d19950cea25f2a668cf",
+  "scripts/d3_lock.py": "dc13e4556231102ffd96cc26dbb2dfe335c7d75ed1ae8aad52b3506edc8be66f",
+  "scripts/ft_lib.py": "e1658c716b9d296d128005c92dfb273078cd9a1da273ab0c61e5ab7935b9fa70",
+  "prereg_d3.json": "0516a24e9ad212cf92f9862f61eafc2ab11a1ca0e67c119bce74010184f67313",
+  "prereg.json": "83844c5b1a8628d6670a2affa421089b57dbb10ee0ce587b9d02348f5e43e1b6"
+ },
+ "threshold_lock_commit": "f270914",
+ "review": "reviews/FABLE_D3B_REVIEW_2026-11-14.md (dd8a6ec, FREEZE-AFTER-FIXES): must-fixes 1-6 applied; should-fixes klgen, base/A q5 before training, anchor ratio bootstrap, envcheck versions applied; memprobe 4.0 s timing rule declined (see PREREG section 15); Fable's answers to the 10 questions and Fable's 'with fixes 1-3' probabilities adopted (labelled)",
+ "replicate": {
+  "who": "a KL 4M cell with q5b status PASS and tier PASS-POINT (PASS-CONFIRMED needs no replicate)",
+  "what": "base and the cell decoded with rp 1.1 on q5c (200 fresh prompts), same eval code (d3_lib.generate, cap 1024, bs 25, explicit EOS)",
+  "pooled_loop_max": 10,
+  "pooled_hit_max": 10,
+  "pooled_thai_max_drop": 0.05,
+  "rule": "REPLICATED iff over the pooled 400 prompts (q5b + q5c): loop(cell) - loop(base) <= 10 AND hit(cell) - hit(base) <= 10 AND mean Thai(base) - mean Thai(cell) <= 0.05 (the same 2.5 pp tolerance). NOT-REPLICATED otherwise -> that cell cannot be the deliverable and there is no human route. q5c alone is reported, no rule.",
+  "false_pass_note": "Fable, measured on the D3 files: an arm exactly as loopy as A passes the q5b point rule with P 0.18 per draw, 0.05 after this replicate; a real halving of the excess still passes with P 0.71"
+ },
+ "outcome_readings": {
+  "KL-FIXES-1SEED": "adding lambda KL(p_base||p_theta) on supervised positions to the D3 Arm A recipe lowers rp loops at matched tokens, one seed, relative to the single D3 Arm A run; training-run noise is not estimated (D3 A and B shared 1 of 8 looping prompts)",
+  "KL-PASS-FACTOR-UNRESOLVED": "a working recipe (deliverable usable if replicated or confirmed); no claim about why; KL-vs-A difference not shown (KL-BETTER needs the KL arm at about <= 1 loop when A has 8)",
+  "KL-PASS-A-ALSO-PASSES": "A also passes on q5b: the +5 gate sits inside draw-to-draw noise for A; KL's role is not identified",
+  "KL-HELPS-NOT-ENOUGH": "local anchoring lowers rp loops (relative to the single D3 A run) but not to the gate",
+  "NO-EFFECT": "no effect detected; the interval is about +-7 loops; this is not equivalence",
+  "NO-EFFECT-EQUIVALENT": "the factor interval lies inside [-5, 5] for every arm: KL at this dose does not move rp loops by more than 5 of 200",
+  "INCONCLUSIVE": "no pass; some point gain >= 3 with an interval that includes 0; never a pass and never evidence that KL works",
+  "INVALID-ANCHOR": "guard (not expected to fire): the KL arm is not closer to the base than A on gold tokens"
+ },
+ "diagnostics": {
+  "klbase": "required manipulation check: per-token KL(p_base||p_model) on the gold supervised positions of the 459 usable q1 rows; falls almost by construction",
+  "klgen": "required, no rule (Fable should-fix, 'the most valuable'): the same function on rows (q5b prompt, no input, the model's own rp 1.1 output on q5b) for A_4M and each KL arm: whether the anchor carried over to the model's own states. 'klbase fell, klgen did not' is direct evidence for the off-policy explanation (40_ section 1g)",
+  "ratios": "klbase and klgen of each KL arm over A_4M, pooled per-token, with a paired row bootstrap (B 2000, seed 0), reported"
+ }
+}

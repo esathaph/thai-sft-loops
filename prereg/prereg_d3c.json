@@ -1,0 +1,219 @@
+{
+ "id": "LOCAL-FT-D3c-SEED2-REPLICATION",
+ "status": "FROZEN 2026-11-16 (D3c: code_sha256 below; THRESHOLD-LOCK at threshold_lock_commit 8b18651)",
+ "date_draft": "2026-11-16",
+ "human_text": "PREREG_D3c_2026-11-16.md (same folder). Code reads this file; text and code must not drift.",
+ "parent": "PREREG_D3b_2026-11-14.md (frozen fc5341b); D3b outcome KL-FIXES-1SEED-CONFIRMED (E327, results/d3b/verdict.json): K10 (lambda 1.0) 4M rp loop +2 [0, 5] PASS-CONFIRMED; factor A - K10 = 11 [5, 18] KL-BETTER on q5b",
+ "owner_decision": "owner go 2026-11-16 ('จัดไปตามความเหมาะสม'): use the idle GPU for a seed-2 replication, needed before any note; one chain < 3 h",
+ "base": "Qwen/Qwen3.5-0.8B",
+ "offline": true,
+ "disclosure": "Designed after D3b's result (K10 fixes the loops at seed 1). The seed-2 design copies D3's pre-registered chain-3 design (D3 seed2.design): data-order seed 2 (the D3 train_order head re-shuffled with Random(2), chunk/micro-batch seed 2) and LoRA init seed 1, both arms trained to 4M. The fresh q5d draw (seed 9) and the seed-2 plan were computed once on CPU while drafting; only their sha256, candidate count, task mix, near-duplicate statistics and step counts were looked at; no model output exists on them. Seed 2 trains on the same population of hygienic rows as seed 1 (positions < 20,000) in a new order; 4,640 of its 8,320 rows (56%) are also in the seed-1 plan: it replicates training-run noise (order, row subset within the population, init), not a new data source. The base q1/gates files are reused from D3 (deterministic evals, sha256-checked); the base q5d decodings are new. No Fable review (orchestrator instruction: short addendum, owner go).",
+ "reuse": {
+  "rule": "D3 base q1/alpaca/MC files reused read-only (sha256 list in prereg_d3b.json reuse.d3_eval_sha256); D3 split.json and plan_A.json (target 4,020,000 real tokens; sha256 in prereg_d3b.json reuse) read-only; D3b split.json (q5b, q5c lists) and the seed-1 rp q5b files of A_4M and K10_4M read-only for the pooled factor. A2 and K2 are new runs: their q1, gates and q5d decodings are measured in D3c.",
+  "d3b_split_sha256": "064980927c9950f28c6ade7f29b66e01d69f1a9edf5a7d769323d1e762e99296",
+  "d3b_eval_sha256": {
+   "A_4M/q5_rp.json": "36610073b0fc8d045c2c4a0fe92ba6d08c757ab707c21d53379fcf7f1d675865",
+   "K10_4M/q5_rp.json": "010f66fcc851c19198cd6912af2d1311a426896e86fc6a82ecd3a41233083bda"
+  },
+  "d3b_verdict_sha256": "3787d6ce06ebe1840e7b2877ad3b853e2f8fbf60a9d2de84ef885baa5dce0531"
+ },
+ "data": {
+  "seed_q5_d3d": 9,
+  "n_q5_d3d": 200,
+  "q5_d3d_rule": "the D3b q5 rule (WangchanThaiInstruct test rows, empty Input, instruction <= 300 chars, not a D1 q1/q5 index, normalised text not equal to any D1 q1/q5 text, any train-split instruction or any D3 SD-pool user text, duplicates removed) with the D3 q5, q5b and q5c indices and texts also excluded; random.Random(9).sample(candidates, 200), stored sorted",
+  "seed_train_s2": 2,
+  "plan_rule": "D3 chain-3 design for plan A (d3_run cmd_plans2): head = D3 split.json train_order_head (train_order positions < 20,000) re-shuffled with random.Random(2); hygienic rows encoded in that order until the D3 target (4,020,000 + margin) is held (d3_run hygienic_rows); ft_lib.build_batches with chunk/micro-batch seed 2 and the D3 micro-batch settings. Both seed-2 arms train on this one plan (matched)."
+ },
+ "frozen_draws": {
+  "q5_d3d_idx_sorted_sha256": "065ed11d90c5475b9e2a352e45963fc188a22bb7a8ee512543eaa59ac7a68c81",
+  "plan_s2_sha256": "110b372a5a811d745b8f375fb9b83d959b9b54ddc43e6e2e57ba5149a8bfa92a",
+  "rule": "q5d: d3_lock.list_sha of the sorted list; plan: sha256 of json.dumps(plan). split3c asserts both",
+  "preview": {
+   "date": "2026-11-16",
+   "n_candidates": 2543,
+   "task_mix": {
+    "Open QA": 72,
+    "Classification": 56,
+    "Creative writing": 38,
+    "Brainstorming": 34
+   },
+   "near_dup_char3_cos_vs_train_instructions": {
+    "median": 0.433,
+    "p90": 0.646,
+    "n_ge_0.9": 0,
+    "n_ge_0.8": 4,
+    "n_ge_0.7": 10
+   },
+   "near_dup_char3_cos_vs_D1_D3_q5b_q5c": {
+    "median": 0.34,
+    "p90": 0.476,
+    "n_ge_0.9": 2,
+    "n_ge_0.8": 3,
+    "n_ge_0.7": 5
+   },
+   "near_dup_note": "2 q5d prompts have cosine >= 0.9 to an earlier q5 prompt (not exact matches; exact-match exclusion kept as for D3/q5b/q5c); disclosed, not removed",
+   "plan_s2": {
+    "ckpt_steps": [
+     332,
+     658,
+     1315
+    ],
+    "hygienic_rows": 8880,
+    "rows_used": 8320,
+    "rows_shared_with_seed1_plan": 4640,
+    "seed1_plan_rows": 8192,
+    "note": "seed 2 draws its rows from the same population (positions < 20,000) in a new order: 4,640 of its 8,320 rows (56%) are in the seed-1 plan, so seed 2 varies data order, row subset and init"
+   }
+  }
+ },
+ "arms": {
+  "lambdas": {
+   "A2": 0.0,
+   "K2": 1.0
+  },
+  "A2": "D3 Arm A recipe exactly (d3_lib.weighted_nll; no base forward), seed-2 plan, LoRA init seed 1",
+  "K2": "D3b K10 recipe exactly (CE + 1.0 x KL(p_base || p_theta) on supervised positions, d3b_lib.weighted_nll_kl), seed-2 plan, LoRA init seed 1",
+  "seed_lora_init": 1,
+  "unchanged": "LoRA r16/alpha32 on the 10 modules, bf16 base, fp32 adapter, AdamW (0.9, 0.999) wd 0, clip 1.0, peak LR 1e-4, 20 warm-up steps, linear decay to 0 at the 4M step, EOS weight 3, hygiene drop, micro-batch 1024 x 4, state.pt every 100 steps and at checkpoints, checkpoints at 1M/2M/4M real tokens (evaluated at 4M only)"
+ },
+ "training": {
+  "steps": {
+   "total": 1315,
+   "ckpt_1M": 332,
+   "ckpt_2M": 658,
+   "ckpt_4M": 1315
+  },
+  "checkpoints_M_tokens": [
+   1,
+   2,
+   4
+  ],
+  "gate_checkpoint_M": 4
+ },
+ "memory": {
+  "cuda_memory_fraction": 0.92,
+  "loss_chunk_tokens": 256,
+  "kl_chunk_fallback": 128,
+  "rule": "unchanged from D3b (inherited code): cap_cuda_memory(0.92) in every GPU process; chunk 256; memprobe (inherited) on the 8 largest seed-2 micro-batches at lambda 1.0 tries 256 then 128, limit 6.86 GiB allocated, reserved recorded; chosen_chunk used by both arms; a training OOM at chunk 256 writes arms/<arm>/chunk128_resume.json, exit 6, the driver re-runs the step once at chunk 128",
+  "d3b_measured": "memprobe peak 5.13 GiB allocated / 5.34 reserved at chunk 256; K10 and K05 training peak 5.13 GiB"
+ },
+ "gates": {
+  "source": "identical to D3b / D3 (d3_lib.q5_gate, gate_check_non_q5, arm_status; asserted equal in test_d3c)",
+  "q5_loop_max_rise_count": 5,
+  "q5_hit_max_rise_count": 5,
+  "q5_thai_ratio_max_drop": 0.05,
+  "accuracy_drop_max_pp": 3.0,
+  "q4_nll_rise_max_nats_per_char": 0.01,
+  "base_invalid_rp_loops": 20,
+  "arm_status": "PASS iff the rp q5d point rule passes (loop D <= 5, hit D <= 5, Thai drop <= 0.05 vs base on q5d) AND the non-q5 gates pass (vs the D3 base files) AND the q1 gain lower 95% bound > 0; tier (PASS-CONFIRMED / PASS-POINT / FAIL-POINT / FAIL-CONFIRMED) reported"
+ },
+ "factor_test": {
+  "seed2": "F2 = loop(A2) - loop(K2) on q5d, rp, paired prompt bootstrap (B 10000, seed 0) via d3b_lib.factor_zone_kl: KL-BETTER iff lo > 0; A-BETTER iff hi < 0; else INCONCLUSIVE",
+  "pooled": "F = F1 (seed 1: D3b A_4M - K10_4M on q5b) + F2; the two prompt sets differ, so each bootstrap draw resamples q5b and q5d prompts independently (paired within each set) and sums (d3c_lib.pooled_factor, B 10000, seed 0); zone as above",
+  "greedy": "F2 on greedy loops, reported only (optional steps)"
+ },
+ "outcome_labels": {
+  "order": "first match wins",
+  "INVALID-BASE": "base rp loop count on q5d > 20",
+  "INCOMPLETE": "a required file is missing or a reference changed: D3 base q1/gates, D3b seed-1 rp q5b files, base rp q5d, A2 and K2 4M rp q5d, gates (incl. q1)",
+  "REPLICATED": "K2 status PASS AND F2 zone KL-BETTER. Reading: E327 becomes KL-FIXES-2SEED (two data orders and LoRA inits, two fresh prompt sets; one base model; one data population)",
+  "NOT-REPLICATED": "F2 point <= 0 (seed 2 shows no KL advantage at the point). Reading: the seed-1 factor is not supported; the shipped model stays a fact about itself, but no note claims KL fixes loops",
+  "WEAKER": "not REPLICATED, F2 point > 0 and the pooled seed-1+2 factor lo > 0. Reading: the direction holds and the pooled evidence excludes 0, but seed 2 alone does not meet the gate + factor rule (K2 fails the gate or F2 is not KL-BETTER); claim only 'KL lowers loops (pooled two seeds)', not 'fixes'",
+  "INCONCLUSIVE": "otherwise (F2 point > 0, not replicated, pooled lo <= 0). Never counts as a pass or a replication",
+  "flags": "A2-ALSO-PASSES (A2 passes the gate on q5d); K2-PASS-POINT (K2 passes without the confirmed tier); COSTLY (KILL-KL-COST factor 0.75 fires for K2 vs A2)",
+  "label_after": "REPLICATED -> KL-FIXES-2SEED; WEAKER -> KL-FIXES-1SEED-WEAKER-AT-SEED-2; NOT-REPLICATED -> KL-FIXES-1SEED-NOT-REPLICATED; INCONCLUSIVE -> KL-FIXES-1SEED (seed 2 inconclusive)"
+ },
+ "reported_no_rule": [
+  "kl_cost (gain_K2 - 0.75 gain_A2, paired q1 bootstrap) and retained q1 fraction gain_K2/gain_A2",
+  "greedy F2 (optional)",
+  "klbase / klgen of A2 and K2 (optional)",
+  "seed-1 factor recomputed from the D3b files (must equal D3b's 11 [5, 18])"
+ ],
+ "predictions_ours": {
+  "label": "our odds [P]; not evidence",
+  "P1": {
+   "text": "K2 status PASS on q5d",
+   "p": 0.6
+  },
+  "P2": {
+   "text": "F2 zone KL-BETTER",
+   "p": 0.6
+  },
+  "P3": {
+   "text": "A2 fails the rp point rule on q5d",
+   "p": 0.75
+  },
+  "P4": {
+   "text": "pooled factor lo > 0",
+   "p": 0.85
+  },
+  "P5": {
+   "text": "retained q1 fraction K2/A2 >= 0.7",
+   "p": 0.7
+  },
+  "P6": {
+   "text": "base rp loops on q5d <= 3",
+   "p": 0.85
+  },
+  "label_odds": {
+   "REPLICATED": 0.45,
+   "WEAKER": 0.25,
+   "NOT-REPLICATED": 0.1,
+   "INCONCLUSIVE": 0.12,
+   "INCOMPLETE": 0.06,
+   "INVALID-BASE": 0.02
+  },
+  "basis": "seed 1: A +13 and K10 +2 loops on q5b (F 11 [5, 18]); D3 showed large training-run noise (A and B shared 1 of 8 looping prompts) and A's excess varied +8 (q5) to +13 (q5b)"
+ },
+ "budget": {
+  "chain": "ONE chain (chain1), cap 10,800 s",
+  "steps": "tests, split3c (CPU), envcheck, base rp q5d, memprobe, train A2 1M/2M/4M, A2 rp q5d, A2 gates, train K2 1M/2M/4M, K2 rp q5d, K2 gates, verdict (CPU); optional: A2/K2 klbase, A2/K2 klgen, base/A2/K2 greedy q5d, verdict",
+  "worst_case_required_s": 7870,
+  "with_optional_s": 10030,
+  "measured_basis": "D3b chain logs: tests 75; envcheck 47; base q5 316; adapter q5 353-462; gates 117-118; memprobe 13; K10 train 573 + 448 (+ a 1,800 s in-flight charge after a reboot) + 1,110; K05 569 + 558 + 1,127; klbase 86-87; klgen 34. D3 chain logs: A train 457 + 541 + 723 (+ 87 failed); expected actual about 5,600 s required + 1,900 s optional (about 2.1 h)",
+  "start_rule": "a step starts only if cap - used >= 1.2 x its estimate; otherwise STOP exit 42 (required) or skip (optional)",
+  "timeout_rule": "hard timeout = min(step timeout, cap - used); exit 43 only if elapsed >= timeout - 2 s, otherwise an external kill is exit 1",
+  "seconds_rule": "every step appends 'name seconds rc' to results/d3c/chain1_used.log, including failed, killed and retried steps; an in-flight step at a shutdown is charged min(timeout, now - start)",
+  "locks": "GPU steps: flock gpu.lock flock cpu.lock timeout --signal=KILL (per step, as D3/D3b); CPU steps: flock cpucompute.lock; unit tests (test_d3c, test_d3b, test_d3, test_ft) first inside the GPU+CPU locks; no held step > 45 min",
+  "if_it_does_not_fit": "it fits one chain; a STOP 42 would leave the label INCOMPLETE and the owner decides on a re-issue (the same chain resumes)"
+ },
+ "exit_codes": {
+  "driver": {
+   "0": "chain finished",
+   "1": "a step failed (nonzero rc incl. memprobe 5 and a second training exit 6) or was killed externally before its timeout",
+   "2": "usage",
+   "4": "no approval file results/d3c/APPROVED_chain1",
+   "5": "prereg_d3c not FROZEN or lockcheck failed (incl. the D3b and D3 locks)",
+   "42": "STOP: cap rule",
+   "43": "a step was killed by its hard timeout (elapsed >= timeout - 2 s)"
+  },
+  "d3c_run": {
+   "0": "ok",
+   "1": "uncaught exception",
+   "2": "usage",
+   "3": "precondition (missing input or sha256 mismatch)",
+   "5": "memprobe: neither chunk passes",
+   "6": "training OOM at chunk 256 (one resume at chunk 128)"
+  }
+ },
+ "locked_sha256": "0c4c09b5ff909a6995db9ba9c8ee4a387d29af08fdd9a743eb519ad21aab5be0",
+ "code_sha256": {
+  "scripts/d3c_lib.py": "962ad2b58de41ca87780070ece8afbbab9c6da01be48261369ba96467142b30f",
+  "scripts/d3c_run.py": "155316e10dcbb3954bd5e3f9bd50428a1afa8b20fa992f77426c7771c3328a28",
+  "scripts/d3c_lock.py": "4103e2bdcd3448552ccc0f31a9681f839f8f4d6bbcb11eb5c033838737fa86a8",
+  "scripts/queue_d3c.sh": "8ed013e77219139c5f3314ebf4b9df9ee3c1c95bebb0a7032f75d9d166b8018c",
+  "scripts/test_d3c.py": "eb4b296ccd193fc7b7a017175bd57463bab4feef899f5c1892be51c26d3df622",
+  "scripts/d3b_lib.py": "2c28a5a58a487b2d6bece732c88e7f6e13fd3c320c019a12715131b8bceb6ae8",
+  "scripts/d3b_run.py": "9c46c60dbdfc862699b2a5e9f649eb18c81496ec9512da917e72a95aa1e27c64",
+  "scripts/d3b_lock.py": "4a484455bd63377a76c29ab3e72aa36329995146596be42b509d35b99a85c9b9",
+  "scripts/test_d3b.py": "50bdfb4b3047bd82cacf2b311367d6eadab0889bb26bcd5a8e16159cdd22c82d",
+  "prereg_d3b.json": "450a33b3b31ad78f677e6073cc04c997f9c996bbcfbfaba6c83f532f68be4e7e",
+  "scripts/d3_lib.py": "bcad277ecd95e30ccce6c3583bfc821de31e42807a2aa30b5fc7879c3733544d",
+  "scripts/d3_run.py": "5e47979599234efb8e6b5ea311e972c2b9b8521d0e9f5d19950cea25f2a668cf",
+  "scripts/d3_lock.py": "dc13e4556231102ffd96cc26dbb2dfe335c7d75ed1ae8aad52b3506edc8be66f",
+  "scripts/ft_lib.py": "e1658c716b9d296d128005c92dfb273078cd9a1da273ab0c61e5ab7935b9fa70",
+  "prereg_d3.json": "0516a24e9ad212cf92f9862f61eafc2ab11a1ca0e67c119bce74010184f67313",
+  "prereg.json": "83844c5b1a8628d6670a2affa421089b57dbb10ee0ce587b9d02348f5e43e1b6"
+ },
+ "threshold_lock_commit": "8b18651"
+}

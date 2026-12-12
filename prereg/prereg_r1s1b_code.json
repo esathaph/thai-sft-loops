@@ -1,0 +1,240 @@
+{
+ "id": "LOCAL-FT R1 Step 1b: is the thinking edit's SFT-loop benefit carried by its component along u_A? (decomposition + dose + second A)",
+ "status": "FROZEN 2026-11-16 (R1S1 Step 1b code: code_sha256 + locked_sha256 below; Fable check FREEZE-AS-IS, should-fixes 1-5 applied; nothing run on GPU)",
+ "date": "2026-11-16",
+ "human_text": "STEP1B_IMPL_2026-11-16.md sec. 16 (implementation choices, written before any Step 1b output); the arms and the reading rule are PREREG_R1S1_2026-11-16.md sec. 14, frozen at 9ba83ed before any q5e output existed",
+ "parent": {
+  "prereg": "prereg_r1s1.json",
+  "prereg_sha256": "ab6c66a4b730548b19e79f07f6a346ca3fba83c933880cce5d28192afc5ad1ed",
+  "prereg_text": "PREREG_R1S1_2026-11-16.md",
+  "prereg_text_sha256": "08813b951784d756d1b2b24513369ffb64f0fd010363b6da7a45da91e0222c57",
+  "freeze_commit": "9ba83ed",
+  "step1b_block_verbatim": {
+   "trigger": "runs only if the thinking edit is CURES or HELPS-PARTIAL",
+   "arms": "on A, greedy, q5e: AT-par (the part of the THINK write direction along u_A(l) at layers 15/19, same v), AT-perp (the remainder, same v), AT x2 (dose), A2 (D3c seed-2 Arm A) / A2 + THINK / A2 + random",
+   "reading": "SHARED-AXIS-CAUSAL iff AT-par is ARM-BETTER vs AT-perp AND vs ART (greedy loops, paired 95%)",
+   "budget": "about 6 arms x 1,100 s, one chain"
+  },
+  "trigger_observed": "results/r1s1/verdict.json step1b_triggered = true (thinking edit HELPS-PARTIAL, label_status FINAL); owner approval DECISIONS.md 9044882 item (2)",
+  "owner_approval_file": "results/r1s1/APPROVED_step1b"
+ },
+ "arms": {
+  "list": [
+   "ATpar",
+   "ATperp",
+   "ATx2",
+   "A2",
+   "A2T",
+   "A2R"
+  ],
+  "reused_from_step1": [
+   "base",
+   "A",
+   "AT",
+   "ART"
+  ],
+  "adapter": {
+   "ATpar": "A",
+   "ATperp": "A",
+   "ATx2": "A",
+   "A2": "A2",
+   "A2T": "A2",
+   "A2R": "A2"
+  },
+  "edit": {
+   "ATpar": "think_par",
+   "ATperp": "think_perp",
+   "ATx2": "think_x2",
+   "A2": null,
+   "A2T": "think",
+   "A2R": "rand_think_s1"
+  },
+  "decoding": "greedy only (q5greedy), the frozen D3 generation path, q5e (results/r1s1/split.json, 400 prompts)",
+  "a2_adapter": "results/d3c/arms/A2/ckpt_4M/adapter.pt",
+  "a2_adapter_sha256": "c6b7edf0528521215bb990ba755847e56917d7d6960b8c86b93b57ded0faa373",
+  "meaning": {
+   "ATpar": "A + rank-1 write c(l) u_A(l) (sigma v)^T at layers 15/19, c(l) = u_THINK(l) . u_A(l) (projection of the THINK write direction on u_A; norm |c| of THINK's)",
+   "ATperp": "A + rank-1 write (u_THINK(l) - c(l) u_A(l)) (sigma v)^T (the remainder; norm sqrt(1 - c^2) of THINK's); ATpar + ATperp deltas sum to THINK's rank-1 delta",
+   "ATx2": "A + rank-1 write u_THINK(l) (2 sigma v)^T (dose x2 of the THINK rank-1 delta)",
+   "A2": "D3c seed-2 Arm A 4M adapter, no edit",
+   "A2T": "A2 + the THINK tensors (results/r1s1/edits/think.safetensors, the same tensors as AT/KT)",
+   "A2R": "A2 + the seed-1 random THINK control (results/r1s1/edits/rand_think_s1.safetensors, the same tensors as ART)"
+  }
+ },
+ "edits": {
+  "layers": [
+   15,
+   19
+  ],
+  "u_think_and_v": "results/r1s1/edits/think_rank1.npz u15/u19 (unit u1 of the fp64 SVD of THINK - base) and v15/v19 (= sigma1 v1): the exact vectors used for ART (rank1_report sign convention); edit1b recomputes the SVD from the checkpoints and asserts agreement",
+  "u_A": "results/r1s1/edits/lp_solutions.npz u15/u19: unit(mean residual after layer l of FIT in-loop rows - FIT productive rows) under A on A's q5b traces (r1s1_lib.lp_layer; identical to the u_A of the THINK reader report, cos(u_THINK, u_A) -0.657 / +0.657)",
+  "construction": "W' = bf16(W0.double() + w v^T) (r1s1_lib.edit_tensor = AHA write_edit) with W0 the base checkpoint bf16 down_proj, v = sigma v1 and w = c u_A (think_par), u_THINK - c u_A (think_perp); think_x2 uses w = u_THINK and 2 sigma v1",
+  "overlay": "as R1S1: stored bf16 tensors replace peft base_layer.weight of layers.<l>.mlp.down_proj under the unmerged LoRA; Overlay.apply/revert bit-identity; sidecar overlay_q5greedy.json per arm",
+  "random_for_A2R": "seed 1 (= R1S1 edits.random.primary_seed; the ART tensors), no new random draw"
+ },
+ "editcheck1b": {
+  "rule": "exit 3 on failure, before any Step 1b q5e generation: (1) think.safetensors and rand_think_s1.safetensors equal (tensor sha256) the tensors R1S1 editcheck.json verified; (2) under A, each new edit applies bitwise (edited == stored, rest unchanged) and reverts to the same sha256 over all parameters; (3) under A2, think and rand_think_s1 apply and revert bitwise; (4) under A, overlay think_par + revert regenerates the first q5e greedy batch with identical ids (required)",
+  "flags_only": "A-path parity: A's first q5e greedy batch vs R1S1 eval/A_4M/q5_greedy.json (ENV-DRIFT-A); A2-path parity: A2's first q5d rp batch vs D3c eval/A2_4M/q5_rp.json (ENV-DRIFT-A2); flags are written into verdict_step1b.json next to the reading"
+ },
+ "reading": {
+  "rule": "SHARED-AXIS-CAUSAL iff contrast(ATperp -> ATpar) and contrast(ART -> ATpar) are both ARM-BETTER on greedy loops at the paired 95% level (d = count(ref) - count(arm), prompt bootstrap B 10,000 seed 0, percentile; r1s1_lib.contrast)",
+  "labels": {
+   "SHARED-AXIS-CAUSAL": "both reading contrasts ARM-BETTER",
+   "SHARED-AXIS-NOT-SHOWN": "complete, but at least one reading contrast is not ARM-BETTER (its zones are printed; this is not evidence that the axis is not shared)",
+   "INCOMPLETE": "a required greedy file (base, A, ART, ATpar, ATperp) missing, editcheck1b not ok, a sidecar not the verified edit, or a pinned Step 1 input changed"
+  },
+  "no_other_rule": "AT x2 and the A2 arms carry no label (sec. 14 states none); their contrasts are reported rows",
+  "wording": "'shared axis (causal)' may be written only with SHARED-AXIS-CAUSAL, always with 'one model, one A seed for the decomposition, one random seed (ART seed 1), greedy', and printed with verdict reading.guard_rows (R1/R2 not_clean and hit_limit zones, share < 50 tokens of ATpar vs A) and, under ENV-DRIFT-A, 'R2 is cross-environment' (Fable should-fix 2)",
+  "integrity_scope": "only the reading arms (base, A, ART, ATpar, ATperp), the pins and editcheck1b can make the reading INCOMPLETE; problems of report-only arms are listed in reference_integrity.report_only_problems (Fable should-fix 3)"
+ },
+ "reported_contrasts": [
+  {
+   "id": "R1",
+   "ref": "ATperp",
+   "arm": "ATpar",
+   "role": "reading"
+  },
+  {
+   "id": "R2",
+   "ref": "ART",
+   "arm": "ATpar",
+   "role": "reading"
+  },
+  {
+   "id": "B1",
+   "ref": "A",
+   "arm": "ATpar",
+   "role": "reported"
+  },
+  {
+   "id": "B2",
+   "ref": "A",
+   "arm": "ATperp",
+   "role": "reported"
+  },
+  {
+   "id": "B3",
+   "ref": "ART",
+   "arm": "ATperp",
+   "role": "reported"
+  },
+  {
+   "id": "B4",
+   "ref": "AT",
+   "arm": "ATpar",
+   "role": "reported (two-sided)"
+  },
+  {
+   "id": "B5",
+   "ref": "AT",
+   "arm": "ATperp",
+   "role": "reported (two-sided)"
+  },
+  {
+   "id": "D1",
+   "ref": "A",
+   "arm": "ATx2",
+   "role": "reported"
+  },
+  {
+   "id": "D2",
+   "ref": "AT",
+   "arm": "ATx2",
+   "role": "reported (dose: ARM-BETTER = x2 has fewer loops than x1)"
+  },
+  {
+   "id": "D3",
+   "ref": "ART",
+   "arm": "ATx2",
+   "role": "reported"
+  },
+  {
+   "id": "E1",
+   "ref": "base",
+   "arm": "A2",
+   "role": "reported (A2 excess on q5e: REF-BETTER = A2 loopier than base)"
+  },
+  {
+   "id": "E2",
+   "ref": "A2R",
+   "arm": "A2T",
+   "role": "reported (C1 on the second A)"
+  },
+  {
+   "id": "E3",
+   "ref": "A2",
+   "arm": "A2T",
+   "role": "reported (C3 on the second A)"
+  },
+  {
+   "id": "E4",
+   "ref": "A2",
+   "arm": "A2R",
+   "role": "reported (C8 on the second A)"
+  },
+  {
+   "id": "E5",
+   "ref": "A",
+   "arm": "A2",
+   "role": "reported (two-sided: seed-to-seed difference of A)"
+  }
+ ],
+ "reported_rows": "for greedy: loop / hit_limit / not_clean contrasts at 95%; f = (A - E) / (A - base) for ATpar, ATperp, ATx2, AT, ART (and (A2 - E) / (A2 - base) for A2T, A2R), B 10,000; onset rate / persistence (ref - arm) and mechanism reading for A-ATpar, A-ATperp, A-ATx2, ATperp-ATpar, ART-ATpar, A2-A2T, A2-A2R, A2R-A2T; P5; share < 50 tokens; collateral on A's (A2's) non-looping prompts; ATpar vs ART2-4 if the chain-3 files exist (no rule)",
+ "budget": {
+  "basis": "R1S1 measured (RESULTS_R1S1 sec. 12): greedy adapter arms 790-949 s each at n = 400, editcheck 224 s, tests 75 s; prereg sec. 14: about 6 arms x 1,100 s",
+  "estimates_s": {
+   "tests": 180,
+   "edit1b": 120,
+   "editcheck1b": 300,
+   "q5_adapter_n400": 1100,
+   "verdict1b": 120
+  },
+  "timeouts_s": {
+   "tests": 600,
+   "edit1b": 900,
+   "editcheck1b": 1200,
+   "q5_adapter_n400": 2400,
+   "verdict1b": 600
+  },
+  "step1b_required_s": 7320,
+  "cap_s": 10800,
+  "expected_actual": "about 0.8 x: ~1.6 h (6 greedy arms ~900 s each + ~400 s prep and checks)",
+  "locks": "every step (tests, edit1b, editcheck1b, 6 greedy arms, verdict1b) runs under flock gpu.lock flock cpu.lock timeout --signal=KILL; the two short CPU steps (edit1b, verdict1b) are held under the GPU+CPU pair like the tests so the GPU chain never waits behind the long cpucompute.lock queue; no step > 45 min",
+  "rules": "as R1S1 sec. 9: one cumulative counter results/r1s1/step1b_used.log, cap 10,800 s; a step starts only if cap - used >= 1.2 x its estimate (else STOP 42); hard timeout = min(step timeout, cap - used); 43 iff elapsed >= timeout - 2 s; resumable via done/<step>.done; in-flight step charged min(timeout, now - start) on the next start"
+ },
+ "pinned_inputs_sha256": {
+  "results/r1s1/split.json": "950a88ae62978592b80d904700ed856516535e81d66048f5b10283fdc787249c",
+  "results/r1s1/editcheck.json": "ce46b5d31ceebbd484dd861e7b5ab5ffded054a333956d644daf27579e380b44",
+  "results/r1s1/edits/think.safetensors": "aa54584b6e1af1fb350bf4a40b463027213012103e46b4826fcb8e657e1805ec",
+  "results/r1s1/edits/rand_think_s1.safetensors": "cf6701de6fb59a6bd6409e45b1aa80830397b8d7381258f34f8e48b8b97c1752",
+  "results/r1s1/edits/think_rank1.npz": "bd8d4b05671921dddb279cc92f22a6eab721333024ec01188dfdc79e9adc881d",
+  "results/r1s1/edits/lp_solutions.npz": "fa0c7c03df5735ddba76ad25bb0415ec9d1895903d17bcbb987fc5e50f916b5a",
+  "results/r1s1/eval/base/q5_greedy.json": "bbbcb2ab4838f8090b113f0970020cb7e1daf9ef8dae2a34dad0f1690f8a71bf",
+  "results/r1s1/eval/A_4M/q5_greedy.json": "8c975dce7f31c17e8af3c365f9a527825280b79a9659851960de916260233b72",
+  "results/r1s1/eval/AT_4M/q5_greedy.json": "6f612922262a609c7be947095e41c10937084963c1d856ef42ae055a010abd48",
+  "results/r1s1/eval/AT_4M/overlay_q5greedy.json": "62441506383f1c2108d857df69219f54afe5cf37d4801b12e77da36a81010523",
+  "results/r1s1/eval/ART_4M/q5_greedy.json": "5d2691eac96b644d89ec960c02820a926531247fa99b0dcd92a9c579e929ffc5",
+  "results/r1s1/eval/ART_4M/overlay_q5greedy.json": "3adc2270280ae4e993f0fe695e15b5abded1bc7d65e285a064a9b40e111bab3f",
+  "results/d3c/split.json": "e841cde0f0528f55f6c6cbf232cfb4b3f5fa3521efd128f6a116c51bf8bd37f4",
+  "results/d3c/eval/A2_4M/q5_rp.json": "037e9f413d5e5bac268f73d310e75ecfa9c706befdf9deb1461c972e8761deba",
+  "results/d3c/arms/A2/ckpt_4M/adapter.pt": "c6b7edf0528521215bb990ba755847e56917d7d6960b8c86b93b57ded0faa373"
+ },
+ "exit_codes": {
+  "driver": "0 done / 1 step failed (r1s1b_run exception 1 or precondition 3) or killed externally / 2 usage or chain1 not done / 4 no approval file / 5 code-hash or lock mismatch (prereg_r1s1b_code.json not FROZEN, locked blocks or code sha256 changed, R1S1 lockcheck failed) / 6 step1b not triggered (verdict.json step1b_triggered not true) / 42 STOP (cap) / 43 hard timeout",
+  "runner": "0 ok / 1 uncaught exception / 2 usage / 3 precondition (missing input, sha256 mismatch, bit-identity failure)"
+ },
+ "locked_sha256": "debaa5644c63ee9ebfc1f9d8d4ba410d141954b263e2ae24a4759c0288ebc115",
+ "code_sha256": {
+  "scripts/r1s1b_lib.py": "5187db6bb51d1c7bb3fbe20713898e2b3b2d912e90327c624a264b0cb3d51d7b",
+  "scripts/r1s1b_run.py": "ef2cc3ae0e9e6323363c116a1eb7277dd7dd7a9f85c7e68de704657b253f9bac",
+  "scripts/r1s1b_lock.py": "634fe2964111bd6983dbb233ec3a3652495113eb6a223de405d6b63960d69431",
+  "scripts/queue_r1s1b.sh": "2538e0eea92742888c8e99f9f9559f8a7722e62cbd85e2de058f011ea6d52830",
+  "scripts/test_r1s1b.py": "93a003e9389975fa2278ca54e3a1f59ac047d396d0491dcd7bedcb0043e128c0",
+  "STEP1B_IMPL_2026-11-16.md": "6fbd39f458b02382e2c8ebd7477c7e625e79540915d86ccf832a0cff139ab489",
+  "PREREG_R1S1_2026-11-16.md": "08813b951784d756d1b2b24513369ffb64f0fd010363b6da7a45da91e0222c57",
+  "prereg_r1s1.json": "ab6c66a4b730548b19e79f07f6a346ca3fba83c933880cce5d28192afc5ad1ed",
+  "scripts/r1s1_lib.py": "106cef06ad7da5ed8376d80f24f4ec91eaecaba8847b7ec72bfe2b3c7b5726c2",
+  "scripts/r1s1_run.py": "64b5c35206a2ae40e97fcd8b3d0acbb87e518f96e618db52190c53fc0e180ac6",
+  "scripts/r1s1_lock.py": "46e28fd828c064aee5bad1506d1e1af653950d26b8a7cc9e7f4739fa6e69fc3c"
+ }
+}

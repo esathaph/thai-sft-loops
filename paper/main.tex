@@ -1,0 +1,879 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{xcolor}
+\usepackage{framed}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\def\UrlBreaks{\do\_\do/\do.\do-}
+\setlength{\emergencystretch}{2em}
+
+\setlist{nosep,leftmargin=*}
+\newcommand{\ci}[2]{\,\mbox{\ensuremath{[#1,\,#2]}}}
+\newcommand{\pb}{p_{\text{base}}}
+\newcommand{\pt}{p_{\theta}}
+\newcommand{\exploratory}{\textsc{exploratory}}
+\definecolor{boxgray}{HTML}{F2F1EE}
+
+\title{KL-to-Base Prevents and Rank-1 Edits Reduce Loops\\ in Cheap Thai Fine-Tuning}
+\author{Eakkachat Sathaphon\\ \relax School of Information Technology\\ \relax King Mongkut's Institute of Technology Ladkrabang (KMITL), Bangkok, Thailand\\ \relax \texttt{67070309@kmitl.ac.th}}
+\date{Draft, 19 November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+LoRA fine-tuning is the default way to adapt small open models to a new language. We report a failure and a fix
+from adapting Qwen3.5-0.8B (thinking off) to Thai with one-pass LoRA on WangchanThaiInstruct; all results are for
+this one model and dataset. Knowledge gates improved (Belebele-th 0.417 to 0.568 at 4M tokens), yet generations
+looped (n-gram detector): across six checkpoints, greedy decoding with a 1,024-token cap looped on 121--183 of 200
+held-out prompts against 13 for the base, and a repetition penalty of 1.1 left 16--61 against 0. A post-hoc
+diagnosis rules out template, EOS-id and truncation bugs; loops start early (median onset token 24--37) and, once a
+repeat is established, the base continues it as strongly as the adapter ($P=0.996$ per token). A cleaner recipe
+and a 25\% self-distillation mix both missed a pre-registered loop gate (+8 against +5 loops per 200). Adding a
+token-level forward KL to the frozen base ($\lambda=1$), a known regulariser, brought penalised-decoding loops
+within the gate (+2\ci{0}{5}; second training seed, fresh prompts, +1\ci{-2}{5}), beat the unanchored recipe by
+19\ci{10}{28} loops over 400 pooled prompts, and kept 78--79\% of the held-out NLL gain (Belebele-th 0.458 against
+0.524 unanchored). Greedy decoding still loops (84--87 of 200). On one adapter, a released rank-one edit removed
+0.34 of the greedy loop excess and added to the anchor; a linear-program edit removed 0.85 but cost task gain.
+Following the persona-vector analysis, activation shift on base text predicted greedy loops across 24
+checkpoints of 8 runs (Spearman 0.87) but was not axis-specific; cancelling the measured drift along a loop
+direction removed only 0.13 of the excess, while steering at 4.6 times the drift removed 0.56 and kept 95\% of the
+gain. Decisive tests were pre-registered; no second model, language or human rating was tested.
+\end{abstract}
+
+\section{Introduction}
+Small open chat models are attractive for languages that frontier systems serve poorly: a model under one billion
+parameters can be adapted on a single consumer GPU in an hour and served on a laptop. The standard recipe is
+supervised fine-tuning (SFT) with low-rank adapters (LoRA) \citep{hu2022lora} on human-written instruction data.
+LoRA is known to forget less than full fine-tuning \citep{biderman2024lora}, and the usual acceptance checks are
+held-out likelihood plus a few multiple-choice benchmarks.
+
+This note documents what happened when we did exactly that for Thai. One pass of LoRA SFT on WangchanThaiInstruct
+\citep{limkonchotiwat2025wangchan} made Qwen3.5-0.8B \citep{qwen35card} better on every teacher-forced or
+multiple-choice measure we froze in advance, and much worse at the one thing a user sees: its free-form answers
+fell into verbatim repetition loops. Decoding penalties reduced but did not remove the excess. We then ran a
+sequence of pre-registered experiments on one base model and one data source. Each had frozen thresholds, fresh
+evaluation prompts and a written outcome table. The sequence was: diagnose the cause, try two anchoring recipes,
+replicate the one that worked, probe the mechanism, test whether weight edits remove the loops that the anchor only prevents, and
+test whether the adapters' activation shift predicts and causes the loops.
+
+\paragraph{Contributions and scope.} Every result below is for one base model (Qwen3.5-0.8B, 0.8B parameters,
+non-thinking mode), one Thai dataset, LoRA adapters, greedy and repetition-penalty decoding, and an automatic
+n-gram loop detector. Appendix~\ref{app:map} gives the evidence status of each claim, and
+Section~\ref{sec:limits} lists what is not shown.
+\begin{enumerate}
+\item \textbf{A measured failure.} One-pass LoRA SFT of Qwen3.5-0.8B on Thai instruction data passes all knowledge
+  and NLL gates, but across six checkpoints (0.5--4M tokens, two learning rates, one training seed each) it raises
+  greedy loops from 13 to 121--183 per 200 prompts. A repetition penalty of 1.1 leaves 16--61 loops where the base
+  has 0 (Section~\ref{sec:failure}).
+\item \textbf{A post-hoc root-cause analysis that rules out the usual suspects} (not pre-registered). The chat
+  template and EOS ids are consistent. End-of-answer probability rises after SFT. Truncation is constant across
+  checkpoints while loops vary fourfold. Loops track fit (a non-significant trend over six checkpoints) rather than
+  distance from the base. Once inside a loop, the base model locks in exactly as the adapter does
+  (Section~\ref{sec:diagnosis}).
+\item \textbf{Two anchoring fixes that fail and one that works, replicated.} A cleaner recipe and a 25\%
+  self-distillation mix both miss the frozen loop gate. A token-level forward KL to the frozen base ($\lambda=1$)
+  passes with confirmed intervals at two training seeds on two fresh prompt sets under repetition-penalty decoding,
+  and keeps about 78\% of the held-out NLL gain. The regulariser is not new: it is the token-level form of Learning
+  without Forgetting \citep{li2016lwf}, and close variants exist for LoRA fine-tuning
+  \citep{xu2026mask,daras2026ambient}. What we add is its measured effect on fine-tuning-induced loops. Under greedy
+  decoding the anchored models still loop (Section~\ref{sec:fixes}).
+\item \textbf{An exploratory mechanism probe.} A single residual direction separates in-loop from productive
+  tokens. It overlaps the direction of a publicly released rank-one edit that targets thinking-mode loops
+  \citep{takehi2026sparks}. The three adapters measured drift productive states along it, and the KL anchor more
+  than halves the drift. The anchor acts on loop \emph{entry}; the split of loops into entry and persistence follows
+  \citet{lee2026focus}, who introduced it for pruned models. Our two measures of loop \emph{exit} disagree in sign,
+  so we make no exit claim (Section~\ref{sec:probe}).
+\item \textbf{A pre-registered edit test} on one looping adapter (frozen before any output): do rank-one weight
+  edits \emph{remove} loops in a model that already loops, where the KL anchor only \emph{prevents} them? The released thinking-loop edit lowers SFT loops by acting on
+  loop \emph{exit} and is complementary to the anchor; a linear-program edit removes most of the excess but is costly
+  and nonselective (Section~\ref{sec:edits}). Both edits are direction-specific: each beats four matched random edits.
+  A pre-registered decomposition does not show that the overlapping component carries the effect: the part of the
+  thinking edit along the SFT-loop direction is not shown to lower loops more than the orthogonal part
+  ($-18$\ci{-38}{2}, inconclusive).
+\item \textbf{A pre-registered application of the fine-tuning-shift analysis of \citet{chen2025persona} to loops,
+  with a cancellation test.} That activation shift after fine-tuning predicts a behaviour change, and that
+  steering against a direction mitigates it, are their findings for persona traits; we do not claim either idea.
+  For loops we find: across 24 adapter checkpoints from eight training runs, activation shift on base text predicts
+  greedy loop count and loop entry (Spearman 0.87; partial given under-fit 0.88\ci{0.70}{0.95}; run-clustered
+  interval \ci{0.54}{0.93}), but the share along the loop direction adds nothing beyond the total shift, and the
+  association does not hold within a run. Exactly cancelling the looping adapter's measured drift along a base-owned
+  loop direction removes only 0.13\ci{0.01}{0.24} of its excess loops, which kills the drift-as-cause hypothesis.
+  Steering along the same direction at 4.6 times the drift removes 0.56\ci{0.45}{0.66}, keeps 95\% of the gain,
+  leaves exact copying intact and beats eight matched random directions: a demonstration of known activation
+  steering \citep{turner2023actadd,panickssery2024caa} on one adapter (Section~\ref{sec:s3}).
+\end{enumerate}
+We claim no new method. Every ingredient is published: self-reinforcing repetition \citep{xu2022learning}, an
+entry/persistence view of loops \citep{lee2026focus}, distillation to the old model
+\citep{li2016lwf}, self-distillation \citep{yang2024sdft}, weight edits against loops
+\citep{takehi2026sparks,lazaridis2026one}, fine-tuning shift along activation directions \citep{chen2025persona}
+and activation steering \citep{turner2023actadd,zou2023repe,panickssery2024caa}. What we add is a measured, largely
+pre-registered account of one failure mode of low-resource-language SFT on one small chat model: which cheap
+anchors and edits do and do not reduce it, at what cost, together with the negative results.
+
+\section{Related work}
+\paragraph{Repetition and degeneration.} Maximisation-based decoding of neural LMs produces bland, repetitive text
+\citep{holtzman2020curious}. Repetition is self-reinforcing: the more often a sentence has been repeated in the
+context, the more likely it is to be repeated again \citep{xu2022learning}. Training-side remedies include
+unlikelihood training \citep{welleck2020neural}, DITTO \citep{xu2022learning} and self-contrastive training against
+a premature checkpoint, motivated by the observation that language models pick up simple repetitive patterns early
+\citep{guan2023selfcontrastive}. Degeneration correlates with repetition in the training data
+\citep{li2023repetition}; our training data has almost none (Table~\ref{tab:rootcause}). Sequence repetition has
+been described as a fallback under uncertainty \citep{ivgi2024loops}, which fits the content-exhausted states in
+which our loops start. \citet{ren2025learning} offer a learning-dynamics hypothesis for why fine-tuned models may
+keep repeating simple phrases. The decoding-side remedy we use as a gate is the CTRL repetition penalty
+\citep{keskar2019ctrl}. Mechanistic studies link repetition to specific neurons \citep{hiraoka2025repetition} and
+sparse-autoencoder features \citep{yao2025repeat}, report distinct mechanisms for different kinds of repetition
+\citep{mahaut2025repetitions}, and evaluate activation probes as early warnings of repetitive degeneration
+\citep{denegri2026prewarn}. For \emph{pruned} models, \citet{lee2026focus} decompose degeneration into loop entry
+risk and loop persistence and reduce it with token-level objectives for post-pruning fine-tuning, one of them
+distillation-based. Our entry/exit vocabulary and our use of the unmodified model as a teacher follow the same
+logic for a different cause, fine-tuning on a new language. Fitting a small set to near-zero loss can stabilise
+greedy long-form generation \citep{carlsson2025hyperfitting}, which contrasts with the under-fitted regime we
+observe.
+\paragraph{Forgetting and anchoring during fine-tuning.} LoRA forgets less than full fine-tuning
+\citep{biderman2024lora}. Early fine-tuning steps can disrupt alignment behaviour without destroying knowledge
+\citep{zheng2025spurious}. Forgetting has been tied to the KL divergence between the fine-tuned and the base model
+on the new task \citep{shenfeld2025razor}. Learning without Forgetting distils the old model's outputs on new-task
+inputs \citep{li2016lwf}; our KL term is its token-level analogue on supervised positions. Close variants have been
+proposed for LLM fine-tuning: a KL to the base over the non-target vocabulary for LoRA \citep{xu2026mask},
+matching temperature-smoothed distributions of the frozen pre-trained model, with plain distillation as a special
+case \citep{daras2026ambient}, and an annealed KL that limits early drift from the base
+\citep{yanagisawa2026liminal}. Ours is the plain member of this family (full vocabulary, constant weight); we did
+not compare it with these variants, and none of the abstracts of these papers reports an effect on repetition
+loops. Self-distillation fine-tuning (SDFT) rewrites targets in the model's own words to reduce the distribution
+gap \citep{yang2024sdft}; our self-distillation arm instead mixes in the base model's own answers to held-out
+training prompts. Format and style are learned from about a thousand examples \citep{zhou2023lima}, so our 6,500
+terminated examples are enough to learn the house style.
+\paragraph{Weight and activation edits against repetition.} \citet{wang2024mt} locate and deactivate neurons to
+reduce repetition and language-mismatch errors in LLM-based machine translation and report that a direct
+application has limited effect or harms translation quality. \citet{zhang2026trc} suppress residual-stream
+coordinates associated with uncontrolled repetition, mainly in vision-language models. A recent line of work edits
+a few weights to suppress loops. A blog post by
+\citet{takehi2026sparks} released a Qwen3.5-0.8B checkpoint whose rank-one change to two MLP down-projections targets
+thinking-mode loops. \citet{barry2026lp} reproduced such an edit with a linear program over a mean-difference
+direction, and \citet{khamis2026aha} built one without any language model in the loop. These three are web-only
+sources and not peer reviewed. \citet{lazaridis2026one} edit single neurons or experts of Gemma~4 against
+enumeration loops; they find no universal loop circuit, and their edits generalise only partly to held-out prompts.
+In this literature we did not find a study of loops induced by fine-tuning on a new language, or one that compares
+an edit with a trained anchor on the same model (search record in Appendix~\ref{app:search}).
+Section~\ref{sec:edits} reports a pre-registered comparison on one adapter.
+\paragraph{Activation steering and fine-tuning shifts.} Adding a fixed vector to the residual stream at inference
+steers behaviour (ActAdd) \citep{turner2023actadd}; representation engineering reads a concept direction from
+contrasts and controls along it \citep{zou2023repe}; contrastive activation addition uses mean-difference vectors
+\citep{panickssery2024caa}. Loops of reasoning models have been analysed and steered: SOPHIA detects reasoning
+self-loops online and steers out of them \citep{yu2026sophia}, and \citet{duan2026circular} characterise
+self-reinforcing loops in reasoning traces. Closest to Section~\ref{sec:s3} is the persona-vector work
+\citep{chen2025persona}: the projection of the fine-tuning-induced activation shift on a trait direction correlates
+with the trait change across fine-tuned models, steering against the direction at inference mitigates the change,
+and steering during training prevents it. Weight updates can be cast as activation shifts to first order
+\citep{adila2026weight}. Section~\ref{sec:s3} applies the persona-vector analysis to a different behaviour,
+fine-tuning-induced loops. The predictor and the steering mitigation are therefore not new; what is specific to
+this note is the control for the total shift and a test that cancels exactly the measured shift.
+\paragraph{Thai resources.} WangchanThaiInstruct is a human-authored Thai instruction dataset
+\citep{limkonchotiwat2025wangchan}. We evaluate knowledge on Belebele \citep{bandarkar2024belebele}, XCOPA
+\citep{ponti2020xcopa}, XNLI \citep{conneau2018xnli} and MMLU \citep{hendrycks2021mmlu}. Thai LLM reports describe
+continued training and instruction tuning \citep{pipatanakul2023typhoon}, and SiamGPT targets unstable Thai
+generation under complex instructions with curated SFT of a 32B model \citep{pairatsuppawat2025siamgpt}. With the
+queries listed in Appendix~\ref{app:search} we did not find a study that counts repetition loops after Thai or
+Southeast-Asian instruction tuning. This is a statement about our search, not a claim of novelty, and the gap is a
+narrow one.
+
+\section{Setup}\label{sec:setup}
+\paragraph{Model.} Qwen3.5-0.8B \citep{qwen35card}, a hybrid model with 24 layers (6 full-attention and 18
+linear-attention), used in non-thinking mode through its chat template. The template's empty think block is
+present in training and generation alike. Weights are frozen in bf16. LoRA ($r=16$, $\alpha=32$, no dropout)
+adapts all linear projections of every layer: q/k/v/o, gate/up/down and the linear-attention input/output
+projections. The vendor card recommends sampling with a presence penalty for non-thinking use and warns that
+this size is prone to thinking loops. Our greedy and repetition-penalty gates are stricter than that
+recommendation. We did not evaluate sampling-based decoding.
+
+\paragraph{Data.} WangchanThaiInstruct \citep{limkonchotiwat2025wangchan}: 32,207 training rows and 7,793 test rows.
+A prompt is the instruction, plus the input field if present. The supervised span is the output plus the
+\texttt{<|im\_end|>} terminator, with a 1,024-token window. Training makes one pass in a fixed shuffled order with
+length-bucketed micro-batches ($1{,}024\times4$ padded tokens per step), AdamW and gradient clipping at 1.0.
+Checkpoints are taken at 0.25--4M real tokens.
+
+\paragraph{Quality vector.} q1 is held-out NLL in nats per character of the output span on 500 test rows (459 fit
+the window); the \emph{gain} is $\text{q1(base)}-\text{q1(model)}$. The gates are Belebele-th and Belebele-en
+(900 items each), XCOPA-th (500), XNLI-th (1,000), MMLU (1,000) and the NLL of 300 held-out
+alpaca-cleaned rows \citep{alpacacleaned}. A gate fails if accuracy drops by more than 3 points or the NLL rises
+by more than 0.01 nats/char, relative to the base on the same items.
+
+\paragraph{Loop metric (q5).} Each experiment draws 200 \emph{fresh} Thai prompts from the test split: empty input
+field, instruction $\le 300$ characters, no exact match with any training instruction or any earlier evaluation
+set. We generate up to 1,024 new tokens with explicit stop ids \{248046, 248044\}, under two decodings: greedy,
+and greedy with repetition penalty 1.1 (``rp''). A generation is a \textbf{loop} if it has at least 50 tokens and
+fewer than half of its 10-grams are distinct. This is an automatic heuristic for verbatim repetition; it does not
+measure paraphrased repetition or answer quality. A generation is a \textbf{hit-limit} if it does not stop within the cap. The
+\textbf{Thai ratio} is the share of Thai-script letters among all letters. All three are counted per 200 prompts.
+
+\paragraph{Gate and statistics.} The decisive loop gate is a point rule on rp counts against the base on the same
+prompts: loop excess $\le 5$, hit excess $\le 5$ and Thai-ratio drop $\le 0.05$. A paired prompt bootstrap
+($B=10{,}000$, percentile 95\%) gives a \emph{tier}. PASS-CONFIRMED means the point rule passes and the upper bound
+is $\le 5$ on both loop and hit excess. FAIL-CONFIRMED means a lower bound $>5$. The rest are PASS-POINT or
+FAIL-POINT. Factor contrasts $F=\text{loop(ref)}-\text{loop(arm)}$ use three zones: the arm is BETTER iff the lower
+bound is $>0$, the reference is BETTER iff the upper bound is $<0$, otherwise INCONCLUSIVE. An INCONCLUSIVE result
+never counts as a pass.
+
+\paragraph{Pre-registration practice.} Every decisive experiment (D1, D3, D3b, D3c, R1 Step~1 and S3) has a
+written pre-registration with a machine-readable twin that the code reads, so text and code cannot drift. D1 was
+committed before its run. From D3 onward, a \emph{threshold-lock} commit hashes the locked blocks, and a
+\emph{freeze} commit records the sha256 of every code file. The run scripts refuse to start without an approval file
+and a clean lock check. The D3, D3b, R1 Step~1 and S3 drafts were reviewed adversarially by a separate LLM reviewer
+before the freeze, and the required fixes were applied and listed. D3c, a short replication addendum with
+unchanged rules, was not reviewed. Predictions
+were written with subjective odds and scored afterwards; they were mixed (all nine of D3b and all six of D3c were
+observed, but only three of six in D3 and six of twelve in R1 Step~1, and the S3 forecasts scored a Brier of 0.25,
+no better than a constant one half). Changes after a freeze go to a deviation log, written
+before the affected data are seen. Disclosures are part of each pre-registration: recipe choices were informed by
+earlier results, and draws were previewed only for their hashes and task mix (Table~\ref{tab:repro}). The
+D1b re-evaluation was a pre-declared deviation (D2), and the mechanism probe (Step~0) was an \exploratory{} gate
+with a written kill line. Neither is presented as confirmatory.
+
+Everything ran on one RTX~4060 (8~GB): D1 took about 2.7~h, D1b 2.1~h, D3c 1.94~h and S3 10.0~h of GPU time.
+
+\section{The failure: loops after one-pass LoRA SFT}\label{sec:failure}
+\paragraph{D1 (envelope).} Two constant learning rates ($10^{-4}$, $4\times10^{-4}$) and checkpoints at 0.25--4M
+tokens. Held-out NLL kept improving: the envelope gain was 0.0545 at 0.25M and 0.0806\ci{0.0765}{0.0850} at 4M
+(Fig.~\ref{fig:d1}a). Saturation was not reached; the ratio of the 0.5M to the 4M gain was 0.752\ci{0.741}{0.764}.
+At $10^{-4}$/4M, every knowledge gate improved or held: Belebele-th 0.417$\to$0.568, XNLI-th 0.319$\to$0.391,
+MMLU 0.443$\to$0.459, alpaca NLL 0.333$\to$0.309. At the original 256-token cap, however, the greedy loop rate went
+from 0.5\% for the base to 35.5--71\% across all six gate checkpoints, and the hit-limit rate from 94.5\% to
+97--99.5\% (Fig.~\ref{fig:d1}b). The frozen deliverable verdict was FAIL.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figs/fig1_d1.pdf}
+\caption{D1. (a) Held-out NLL gain over the base keeps rising with tokens (paired row-bootstrap 95\% CIs;
+one training seed per learning rate). (b) Greedy loop rate at the 256-token cap for the base and the six gate
+checkpoints.}
+\label{fig:d1}
+\end{figure}
+
+\paragraph{D1b (decoding fix, pre-declared deviation D2).} The 256-token cap truncates 94.5\% of base answers, so
+we re-evaluated the same 200 prompts at a 1,024-token cap. Every model, the base included, was decoded with
+repetition penalty 1.1. The base had 0 loops and 8 hit-limits. The best checkpoint ($10^{-4}$/4M) had 16 loops
+and 19 hit-limits, and the others had 23--61 loops. Under greedy decoding at 1,024 tokens the checkpoints had
+121--183 loops against 13 for the base. The re-defined gate (excess $\le 5$) failed for every checkpoint. The
+penalty breaks most short cycles (67--87\% fewer loops per checkpoint) but cannot remove the excess.
+
+\section{Diagnosis: what the loops are and are not}\label{sec:diagnosis}
+Before changing the recipe we analysed the D1/D1b outputs on the CPU only. This analysis
+is a post-hoc diagnosis on one training seed per learning rate, not a pre-registered test. Table~\ref{tab:rootcause} summarises it.
+
+\begin{table}[t]
+\centering\small
+\caption{Root-cause analysis of the D1/D1b loops (post hoc, CPU only). M = measured, H = hypothesis.}
+\label{tab:rootcause}
+\begin{tabularx}{\linewidth}{@{}p{3.6cm}p{1.9cm}X@{}}
+\toprule
+candidate cause & status & key evidence \\
+\midrule
+Template / thinking / EOS-id mismatch & rejected (M) & training and generation use one prompt function; the
+  supervised terminator 248046 is the tokenizer EOS and a stop id; 0 of 1,600 outputs contain template tags \\
+EOS under-trained by truncation & minor (M) & 10.7\% of trained rows lose their terminator (1.9\% of
+  q5-like rows), constant across checkpoints while loops vary 4$\times$; teacher-forced $P(\text{EOS})$ at the true
+  answer end \emph{rises} from median 0.064 (base) to 0.14--0.22 (36 prompts, three checkpoints); the worst looper
+  has the highest \\
+Length mismatch & rejected (M) & SFT shortens answers (median 625$\to$390 tokens) and stops at dataset length; loop
+  count per prompt vs reference length $\rho=-0.01$ \\
+List scaffolding & not the trigger (M) & loop onset on a list line in 32--45\% of loops vs 62--72\% list lines in
+  non-looping answers \\
+Repetitive training data & rejected (M) & 1 in 3,000 training outputs is repetitive \\
+Self-reinforcing attractor & mechanism (M) & greedy onset early (median token 24--37 in the five checkpoints analysed, vs about 390 for
+  the answer end); once a loop is established both base and adapter continue it with $P=0.996$ per token, and the base's
+  argmax continues the loop on 100\% of tail tokens \\
+Loss of the base's avoidance of repetition-prone states while under-fitted & best supported (H) & at matched
+  update size ($\lVert\Delta W\rVert_F$ 11.9 vs 13.6) the better-fitted adapter loops 16 vs 61 (rp); loops vs
+  $\lVert\Delta W\rVert$ $\rho=+0.26$, vs q1 gain $\rho=-0.60$ ($n=6$, $p$ 0.11--0.21, trend only) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Two findings shaped everything after. First, the loops are a \emph{mid-answer} attractor, not a failure to stop:
+onset precedes the answer end by hundreds of tokens, and SFT sharpens rather than weakens the stop decision.
+Second, the adapter does not build a stronger ``repeat circuit''. Teacher-forced on 24 looping generations, the
+first repeat of the unit is already more probable than fresh content under both models (0.66 base, 0.75
+adapter), and the established loop is continued with $P=0.996$ by both. What differs is which states each model's
+own trajectory visits. The adapter steers greedy decoding into terse, content-exhausted states that restate an
+entity sentence or a bullet, and there any version of this 0.8B model repeats. This reading predicts that an
+anchor which keeps the local next-token distribution near the base should help. A decoding penalty should help
+only partly, as D1b showed.
+
+\section{Fixes: two anchors that fail, one that works}\label{sec:fixes}
+All arms in this section share one recipe: peak LR $10^{-4}$, 20 warm-up steps, linear decay to zero at 4M tokens,
+rows dropped if they would be truncated, and weight 3 on the terminator label (``Arm A''). Every arm is trained to
+4M real tokens and evaluated on its own fresh prompt draw (Table~\ref{tab:fixes}, Fig.~\ref{fig:loops}).
+
+\paragraph{D3: recipe fix and self-distillation (outcome NEITHER).} Arm~A alone, and Arm~B, in which 25\% of the
+real tokens are replaced by the base model's own rp-decoded, loop-filtered answers to 1,793 training-split prompts that lie outside every training plan. Both arms reached +8\ci{3}{14} rp loops over the base, against a gate of +5, so both are FAIL-POINT. The
+rp factor B$-$A was 0\ci{-7}{7} (INCONCLUSIVE). Under greedy decoding B had 34\ci{15}{52} fewer loops than A. For
+calibration, the D1 adapter decoded on the same fresh prompts had +14\ci{7}{22}; the difference between Arm~A and
+the D1 recipe ($-6$\ci{-15}{3}) is inconclusive. Arm~A kept the D1 fit (q1 gain 0.0790 vs 0.0806). The outcome was
+NEITHER.
+
+\paragraph{D3b: token-level KL to the base (outcome KL-FIXES-1SEED-CONFIRMED).} On top of Arm~A we add a forward KL to
+the frozen base on every supervised position:
+\begin{equation}
+\mathcal{L}=\frac{\sum_i w_i\big[-\log \pt(y_i\mid x_{<i})+\lambda\,\mathrm{KL}\big(\pb(\cdot\mid x_{<i})\,\Vert\,\pt(\cdot\mid x_{<i})\big)\big]}{\sum_i w_i},
+\label{eq:kl}
+\end{equation}
+with $\pb$ from an adapter-disabled forward pass (no gradient through the base) and $w_i=3$ on the terminator.
+Up to a constant, the bracket equals $(1+\lambda)$ times the cross-entropy against the soft target
+$q_i=(e_{y_i}+\lambda\,\pb)/(1+\lambda)$. At $\lambda=1$, half of the target mass at every supervised position is
+the base's own next-token distribution. Arm K10 ($\lambda=1$) was run first, and K05 ($\lambda=0.5$) only because K10
+passed. K10 had rp loops +2\ci{0}{5} and hit-limits $-5$\ci{-12}{1}: PASS-CONFIRMED, with all gates passing (the upper
+bound of the loop excess equals the gate value of 5, here and at seed 2, so the confirmation is at the margin). Arm~A,
+re-evaluated on the same fresh prompts, had +13\ci{7}{20}. The factor A$-$K10 was 11\ci{5}{18} (KL-BETTER), and
+41\ci{22}{60} under greedy decoding. K05 had +7\ci{2}{13} (FAIL-POINT; factor vs A 6\ci{-1}{13}), consistent with
+a dose response (K05$-$K10: 5\ci{0}{11} rp, 27\ci{9}{45} greedy). The anchor costs fit: K10 keeps
+0.783\ci{0.777}{0.789} of A's q1 gain (0.0618 vs 0.0790), which is above the pre-registered cost line of 0.75.
+
+The anchor also holds on the model's own states. Per-token KL to the base on gold supervised positions was 0.366
+for A and 0.078 for K10. On the model's own rp outputs it was 0.405 for A and 0.105 for K10. So the
+off-policy worry, that a teacher-forced anchor might not carry over to the model's generated states, did not
+materialise at $\lambda=1$.
+
+\paragraph{D3c: seed-2 replication (outcome REPLICATED, KL-FIXES-2SEED).} A new data order and row subset (56\% of rows
+shared with seed 1), a new LoRA initialisation and a fresh prompt draw. K2 ($\lambda=1$) had +1\ci{-2}{5}
+(PASS-CONFIRMED) and A2 had +9\ci{3}{16} (FAIL-POINT). The factor A2$-$K2 was 8\ci{2}{15} (KL-BETTER), 55\ci{37}{73}
+under greedy decoding. The factor pooled over both seeds (400 prompts) was \textbf{19\ci{10}{28}}, and the
+retained gain 0.787\ci{0.781}{0.793}. All six pre-registered predictions of D3c and all nine of D3b were observed.
+
+\begin{table}[t]
+\centering\small
+\caption{Loop gate cells at 4M tokens (rp = repetition penalty 1.1; counts per 200 fresh prompts, excess over the
+base on the same prompts with paired-bootstrap 95\% CI). Gain = q1 gain in nats/char. One training run per row;
+q5, q5b and q5d are disjoint prompt draws.}
+\label{tab:fixes}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrrrrl@{}}
+\toprule
+exp.\ (prompts) & arm & rp loops & rp excess & greedy & gain & tier \\
+\midrule
+\multirow{3}{*}{D3 (q5)}  & base & 0 & -- & 17 & -- & -- \\
+                          & A    & 8 & +8\ci{3}{14} & 124 & 0.0790 & FAIL-POINT \\
+                          & B (25\% SD) & 8 & +8\ci{3}{14} & 90 & 0.0719 & FAIL-POINT \\
+\midrule
+\multirow{4}{*}{D3b (q5b)} & base & 0 & -- & 11 & -- & -- \\
+                          & A (D3 adapter) & 13 & +13\ci{7}{20} & 128 & 0.0790 & FAIL-CONFIRMED \\
+                          & K05 ($\lambda=0.5$) & 7 & +7\ci{2}{13} & 114 & 0.0710 & FAIL-POINT \\
+                          & K10 ($\lambda=1$)   & 2 & +2\ci{0}{5}  & 87  & 0.0618 & PASS-CONFIRMED \\
+\midrule
+\multirow{3}{*}{D3c (q5d)} & base & 1 & -- & 16 & -- & -- \\
+                          & A2 (seed 2) & 10 & +9\ci{3}{16} & 139 & 0.0787 & FAIL-POINT \\
+                          & K2 (seed 2, $\lambda=1$) & 2 & +1\ci{-2}{5} & 84 & 0.0619 & PASS-CONFIRMED \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figs/fig2_loops.pdf}
+\caption{Looping generations per 200 fresh prompts at 4M tokens. (a) Repetition penalty 1.1, the gated decoding.
+(b) Greedy decoding (reported, no gate). The KL-anchored arms (K10, K2) remove the rp excess but still loop
+heavily under greedy decoding.}
+\label{fig:loops}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.62\linewidth]{figs/fig3_tradeoff.pdf}
+\caption{Fit vs loop excess (rp, 95\% CI) for every gated cell of D3, D3b and D3c. Only the $\lambda=1$ arms enter
+the gate band; they pay about 21\% of the q1 gain. Squares: 1M checkpoints; diamond: Arm A re-evaluated on q5b;
+triangles: seed 2.}
+\label{fig:tradeoff}
+\end{figure}
+
+\paragraph{Gates and the shipped model.} K10 and K2 pass every knowledge gate against the base. For K10:
+Belebele-th 0.458 vs 0.417, Belebele-en 0.623 vs 0.587, XCOPA-th 0.512 vs 0.502, XNLI-th 0.320 vs 0.319, MMLU
+0.449 vs 0.443, alpaca NLL 0.308 vs 0.333. Passing a gate means not falling below the base; it does not mean
+keeping the gains of the unanchored recipe. The anchor gives part of them back: Belebele-th is 0.458 for K10 against
+0.524 for Arm~A (seed 2: 0.458 for K2 against 0.494 for A2), and Belebele-en 0.623 against 0.674. These differences
+carry no interval and were not tested. The K10 adapter was merged and shipped. Merged and unmerged q1 agree to
+$4.5\times10^{-5}$ nats/char. The model's \texttt{generation\_config.json} sets EOS $=$ [248046, 248044] and pad
+248044, because the snapshot ships no generation config and the text config's EOS (248044) is not the chat
+terminator. A bare \texttt{generate()} call stops on all five probe prompts.
+
+\section{Mechanism probe (EXPLORATORY)}\label{sec:probe}
+\begin{framed}\noindent\small
+\textbf{Status.} R1 Step~0 was an exploratory gate. Its rule and kill line (AUC $<0.75$ and no A-vs-K10 entry/exit
+difference) were committed before computing, and one post-hoc control was logged as a deviation before any
+test-split number was seen. It uses one model, one training seed per adapter and teacher forcing on existing
+generations. Nothing in this section is a confirmatory claim.
+\end{framed}
+
+\paragraph{Design.} We use the worst-looping D1 checkpoint ($4\times10^{-4}$/0.5M) as the development set. We take
+position-matched in-loop repeat tokens and productive tokens from its generations (9,624 tokens; prompts split
+100/50/50 into fit/select/test). The loop direction $u_{\text{SFT}}$ is the normalised mean difference of residual
+states, at the layer chosen on the select split ($\ell^\star=9$). $u_{\text{THINK}}$ is the top singular vector of
+the released thinking-loop edit \citep{takehi2026sparks}. That edit changes exactly two tensors, the MLP
+down-projections of layers 15 and 19, each by a rank-one update over 64 columns (top singular value $>99.99\%$ of
+the spectrum).
+
+\paragraph{One dominant loop axis.} $u_{\text{SFT}}$ separates in-loop from productive tokens with test AUC
+0.992\ci{0.988}{0.995}. The separation holds when the same tokens are encoded by the base (0.991), so the axis
+is a property of the base geometry rather than something the adapter built. It transfers to Arm~A's generations
+on fresh prompts (0.980). At loop onset, however, it reaches only 0.760. A post-hoc copy control shows it is
+partly a ``this token copies earlier text'' axis: ordinary repeats in non-looping answers score 0.889 against
+fresh tokens. It still separates loop tokens from those ordinary copies (0.932).
+
+\paragraph{Overlap with the thinking-loop edit.} $|\cos(u_{\text{SFT}},u_{\text{THINK}})|$ is 0.634 at layer 15
+and 0.645 at layer 19. The 95th percentile of a label-permutation null is 0.36/0.33. The sign of a singular vector
+is arbitrary; in the orientation reported by our code the cosine is negative, and the loop side of $u_{\text{THINK}}$
+is its negative end. After the top 20 principal components of productive states are removed, the overlap falls to
+0.36/0.37 (null 0.17/0.14). On 20 base-model thinking traces from MATH-500 (9 with a loop onset), $u_{\text{SFT}}$
+separates loop from productive tokens as well as the thinking edit's own direction does (AUC 0.997--0.999 for
+both, at layers 19 and 15). The data
+therefore do not support ``two different objects'' at the level of representations. They fit one repetition and
+lock-in axis that both kinds of loop occupy, plus loop-type-specific components that we have not characterised.
+
+\paragraph{Adapters drift productive states; the anchor halves the drift.} No adapter concentrates its weight
+update on either direction: write shares are at or just outside a random-direction band. But on 200 base-written
+answers, which contain only productive text, each of the three adapters measured (A, K05, K10) shifts residual
+states toward the loop side of both axes, by 0.9--10\% of the loop/productive separation. The order is A $>$ K05
+$>$ K10 on every axis
+(Fig.~\ref{fig:step0}b); along $u_{\text{SFT}}$ the shifts are 0.021, 0.012 and 0.0086 against a separation of
+0.99.
+
+\paragraph{Entry and teacher-forced exit.} On its own rp trajectories K10 enters loops 7$\times$ less often than A (0.025 vs 0.187
+onsets per 1k pre-onset tokens; A$-$K10 0.162\ci{0.074}{0.267}). Under greedy decoding the ratio is 2.5$\times$
+(1.47 vs 3.65). Teacher-forced on 195 pooled loop traces, all models continue an established loop with
+$P\approx0.975$ per token. The per-cycle exit hazard is ordered A 0.369 $>$ K05 0.345 $>$ K10 0.331 $>$ base 0.304
+(A$-$K10 0.038\ci{0.029}{0.046}). By this teacher-forced measure, the more anchored the model, the more firmly it
+stays in a loop once inside: the KL anchor \emph{prevents} loops rather than \emph{curing} them. A behavioural
+measure disagrees (next paragraph).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figs/fig4_step0.pdf}
+\caption{R1 Step~0, \exploratory{}. (a) Test AUC of the mean-difference loop direction by layer
+(DEV adapter). (b) Mean shift of residual states toward the loop side on base-written (productive) answers, as a
+percentage of the loop/productive separation. (c) Own-trajectory entry hazard (greedy) against the teacher-forced
+per-cycle exit hazard on 195 pooled loop traces.}
+\label{fig:step0}
+\end{figure}
+
+\paragraph{Two exit measures disagree.} The per-cycle hazard averages over windows and is sensitive to rare
+low-probability tokens. The loop flag itself needs a sustained loop, so a flag-based entry rate already contains
+persistence. A flag-independent decomposition on the same D3b files (Table~\ref{tab:onset}; computed during the
+review of the next pre-registration, points only, on data already seen) defines onset as the first run of 10
+consecutive repeat tokens. It confirms the entry half: KL lowers the onset rate from 6.36 to 3.04 per 1k tokens
+under greedy decoding. But behavioural persistence, $P(\text{flagged}\mid\text{onset})$, is \emph{lower} for K10
+than for A (0.56 vs 0.70), while the teacher-forced exit hazard says the opposite. We do not resolve this here. The
+follow-up pre-registers behavioural persistence as the exit measure that carries the mechanism reading.
+
+\begin{table}[t]
+\centering\small
+\caption{Flag-independent onset and persistence on the D3b q5b generations (\exploratory; points only; data already
+seen; from the review of the R1 Step~1 pre-registration).}
+\label{tab:onset}
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+decoding & arm & loops & gens w/ onset & onsets/1k tok. & $P(\text{flag}\mid\text{onset})$ & $P(\text{EOS}\mid\text{onset})$ \\
+\midrule
+greedy & base & 11  & 58  & 0.54 & 0.19 & 0.67 \\
+greedy & A    & 128 & 183 & 6.36 & 0.70 & 0.44 \\
+greedy & K05  & 114 & 176 & 4.40 & 0.65 & 0.38 \\
+greedy & K10  & 87  & 154 & 3.04 & 0.56 & 0.36 \\
+\midrule
+rp & base & 0  & 3  & 0.03 & 0.00 & 1.00 \\
+rp & A    & 13 & 49 & 0.73 & 0.27 & 0.73 \\
+rp & K05  & 7  & 23 & 0.31 & 0.30 & 0.65 \\
+rp & K10  & 2  & 12 & 0.15 & 0.17 & 0.75 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Do weight edits reduce the loops that KL prevents?}\label{sec:edits}
+\begin{framed}\noindent\small
+\textbf{Status.} Frozen labels (final) from the pre-registration (commits in Table~\ref{tab:repro}). Every claim
+in this section holds for one model, one seed and one LP fit. Each edit was compared with four matched random edits
+(the pre-registered specificity runs), and both are direction-specific under the frozen rule. The separate decomposition
+test required before a \emph{causal} ``shared axis'' may be claimed (Step~1b) returned
+SHARED-AXIS-NOT-SHOWN: a causal shared axis may not be claimed, and this is not evidence that the axis is not shared.
+\end{framed}
+
+\paragraph{Question.} On the looping SFT model (D3 Arm~A at 4M), does a rank-one down-projection edit remove the excess
+loops on fresh prompts more than a norm- and support-matched random edit does, and at what cost to the
+fine-tuning gain?
+
+\paragraph{Arms.} All edits are overlays on Arm~A's frozen base weights, with A's unmerged LoRA kept on top. A
+bit-identity check runs before any generation, so that bf16 merge rounding cannot change the evaluated model.
+\begin{itemize}
+\item \textbf{AT}: the released thinking-loop edit \citep{takehi2026sparks} transplanted onto A (layers 15/19).
+\item \textbf{AL}: a linear-program edit along the Thai SFT-loop direction, following the recipe of
+  \citet{barry2026lp} and \citet{khamis2026aha} with their hyper-parameters (not tuned). It is fitted on A's own
+  loops, and its two layers are chosen on a selection split.
+\item \textbf{ART, ARL}: random controls matched to each edit in columns, $v$ and Frobenius norm. Three further
+  random seeds each are required whenever a primary contrast is positive (both were; all ran).
+\item \textbf{References}: base, A, K10 (the shipped KL model), and \textbf{KT} = K10 plus the thinking edit
+  (required; tests complementarity).
+\end{itemize}
+
+\paragraph{Outcomes and rules.} 400 fresh prompts (q5e), disjoint from every earlier prompt set, from the probe
+traces and from the training data. Decoding is greedy (primary) and rp 1.1 (secondary; the deployment decoding).
+The primary contrasts are C1 (ART$\to$AT) and C2 (ARL$\to$AL) on greedy loop counts, each with a 97.5\% paired
+bootstrap interval (Bonferroni over two). Labels per edit:
+\begin{itemize}
+\item CURES (the label name fixed in the pre-registration; it means that the following rule is met, not that loops are eliminated): the primary contrast is ARM-BETTER, the lower bound of the fraction of A's excess removed is $>0.5$,
+  the edit is also better on not-clean outputs, and neither the RAMBLE nor the SHORT flag fires. ``Clean'' means
+  finished, loop-free and at least 50 tokens; this guard exists because a loop can be ``removed'' by stopping early
+  or by rambling to the cap.
+\item HELPS-PARTIAL, HARMS, NO-EFFECT or INCONCLUSIVE otherwise.
+\end{itemize}
+Complementarity holds iff KT beats both K10 and AT. The mechanism reading uses flag-independent onset rate and
+behavioural persistence (Section~\ref{sec:probe}): an edit acts at EXIT iff persistence falls while onset does
+not. The wording is constrained in advance. ``Direction-specific'' requires beating all four random seeds. A
+\emph{causal} ``shared axis'' requires a pre-stated Step~1b (parallel vs perpendicular parts of the thinking edit).
+Every claim carries ``one model, one seed, one LP fit''.
+
+\paragraph{Results.} Table~\ref{tab:edits} gives the counts. A loops on 240 of 400 fresh prompts under greedy
+decoding against 24 for the base (excess 216\ci{195}{236}).
+\begin{itemize}
+\item \textbf{Thinking edit: HELPS-PARTIAL.} It beats its matched random edit by 67\ci{43}{91} greedy loops (97.5\%)
+  and removes 0.34\ci{0.25}{0.42} of A's excess. The lower bound is below 0.5, so it is not CURES, although the
+  clean-output guard passes. It keeps 94\% of A's NLL gain and passes the deployment rule under rp 1.1 (8 loops
+  against 29 for A). Against K10 it is inconclusive ($-6$\ci{-33}{21}). \emph{Mechanism} (behavioural persistence is the pre-registered exit measure): the onset rate does not
+  change (difference 0.37\ci{-0.25}{0.98} per 1k tokens), while persistence falls from 0.68 to 0.49
+  (0.18\ci{0.13}{0.24}), so the edit acts at loop \emph{exit}. Most of its effect is termination: outputs that hit
+  the token cap fall from 194 to 73.
+\item \textbf{LP edit: CURES, flagged COSTLY and LP-NONSELECTIVE.} It beats its matched random edit by
+  213\ci{188}{237} loops and removes 0.85\ci{0.78}{0.92} of A's excess, also beating K10 (105\ci{83}{128}). Its
+  random control is not neutral: it \emph{adds} 29\ci{6}{52} loops to A, so the comparison with A itself
+  (184\ci{162}{206} fewer loops) is the conservative number. The edit keeps only 64\% of A's NLL gain and gives
+  back most of A's Belebele gain, although every gate still passes against the base. On the selection split it
+  pushes 99\% and 78\% of \emph{productive} rows past the loop margin at its two layers. Its margin $\delta$ is below
+  the LP's free band $\varepsilon=1$ (0.50 and 0.24), so a near-constant shift of all states is free under the LP
+  objective. It lowers both onset and persistence and shortens answers where A did not loop (median length ratio
+  0.74). Loops are reduced, not eliminated: the edited model still loops on 56 of 400 prompts against 24 for the base.
+\item \textbf{Complementarity.} The thinking edit on top of K10 beats K10 by 68\ci{46}{90} loops, and K10's anchor on
+  top of the edit beats the edit alone by 74\ci{51}{98} (93 loops against 161 and 167). The anchor lowers the onset
+  rate and leaves persistence unchanged (entry); the edit lowers persistence (exit). The combination does reach the
+  token cap more often than the edit alone (104 against 73 outputs).
+\end{itemize}
+\paragraph{Specificity (four random seeds).} The primary contrasts use one random seed per edit; because both were
+positive, the pre-registration required three more seeds per edit (greedy only). ``Direction-specific'' needs the edit
+to beat every seed (paired, 95\%) and to loop less than the best seed. The thinking edit (167 loops) beats random
+edits with 234, 244, 248 and 222 loops by 67\ci{45}{89}, 77\ci{54}{99}, 81\ci{59}{104} and 55\ci{33}{77}; these
+random edits are neutral relative to A (every interval for the fraction of excess removed contains zero). The LP edit
+(56 loops) beats random edits with 269, 314, 322 and 293 loops by 213\ci{192}{235}, 258\ci{238}{278},
+266\ci{245}{287} and 237\ci{217}{258}. Both edits are therefore \emph{direction-specific} (beats 4 matched random
+edits). For the LP edit all four random controls \emph{add} loops to A, so the comparison with A itself (184 fewer
+loops) remains its effect size: with this support and reader, the direction decides the sign of the effect.
+
+Neither edit trips the short-output or ramble guard. Under rp 1.1 both edits agree in sign with greedy decoding.
+
+\paragraph{Decomposition of the thinking edit (Step~1b).} The thinking edit's write direction $u_{\text{THINK}}$
+overlaps A's own SFT-loop direction $u_A$ ($|\cos|=0.657$ at layers 15 and 19; Step~0 found 0.63--0.64 for the
+direction estimated on another adapter's loops). Step~1b splits the edit
+exactly into its part along $u_A$ (AT-par, 0.657 of the edit's norm) and the orthogonal remainder (AT-perp, 0.754), with
+the same reader $v$, and was pre-stated before any output of this test existed: a \emph{causal} shared axis requires
+AT-par to beat both AT-perp and the matched random edit on greedy loops (paired, 95\%). The split is literal, not
+norm-matched, so AT-par is the smaller write. AT-par loops on 208 prompts and AT-perp on 190; AT-perp$\to$AT-par is
+$-18$\ci{-38}{2} (INCONCLUSIVE), while the random edit$\to$AT-par is 26\ci{4}{48} (ARM-BETTER). The frozen label is
+\textbf{SHARED-AXIS-NOT-SHOWN}: a causal ``shared axis'' may not be claimed, and the result is not evidence that the axis
+is not shared. On not-clean outputs and cap hits the orthogonal part does better than the parallel part ($-22$\ci{-43}{-1}
+and $-58$\ci{-79}{-37}, reported rows). Both parts lower loops relative to A (32\ci{13}{51} and 50\ci{30}{70}), both at
+exit, and neither reaches the full edit. The parallel part beats three of the four random seeds (reported only). Read
+descriptively, the loop-relevant content of the edit is not concentrated on the overlapping component.
+Section~\ref{sec:s3} asks the same question on the activation side.
+Two reported rows carry no rule (Table~\ref{tab:step1b}). Doubling the edit removes 0.72\ci{0.65}{0.80} of A's excess,
+against 0.34 for the edit at its released size, and also lowers the onset rate. It leaves no output under 50 tokens, but
+answers are shorter where A did not loop (median length ratio 0.83), and its task gain and gates were not measured. On a
+second Arm~A run (training seed 2) the thinking edit beats its matched random edit by 65\ci{43}{87} loops and removes
+0.23\ci{0.15}{0.32} of that run's excess.
+
+\begin{table}[t]
+\centering\small
+\caption{Rank-one edits on the looping SFT model A, 400 fresh prompts (frozen pre-registration; one model, one seed,
+one LP fit). AT: released thinking-loop edit; AL: linear-program edit; ART/ARL: matched random edits; K10: KL anchor;
+KT: K10 plus the thinking edit. Retained: share of A's held-out NLL gain.}
+\label{tab:edits}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+arm & greedy loops & greedy cap hits & rp loops & onsets/1k tok. & persistence & retained \\
+\midrule
+base & 24  & 50  & 0  & 0.55 & 0.34 & -- \\
+A    & 240 & 194 & 29 & 5.28 & 0.68 & 1 \\
+AT   & 167 & 73  & 8  & 4.91 & 0.49 & 0.94 \\
+AL   & 56  & 31  & 1  & 2.25 & 0.28 & 0.64 \\
+ART  & 234 & 202 & 24 & 5.36 & 0.64 & 0.96 \\
+ARL  & 269 & 230 & 41 & 6.08 & 0.75 & 0.71 \\
+K10  & 161 & 186 & 8  & 2.89 & 0.64 & 0.78 \\
+KT   & 93  & 104 & -- & 2.40 & 0.44 & 0.70 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering\small
+\caption{Step~1b: parts of the thinking edit, dose and a second Arm~A (greedy, 400 fresh prompts; one model; one
+random seed for the reading). Only the two reading contrasts carry a rule; the dose and second-A rows are reported only.
+$f$: fraction of the reference model's loop excess over the base removed.}
+\label{tab:step1b}
+\begin{tabular}{@{}lrrrl@{}}
+\toprule
+arm & greedy loops & cap hits & $f$ [95\%] & role \\
+\midrule
+A    & 240 & 194 & 0 & reference \\
+AT (released size) & 167 & 73 & 0.34\ci{0.25}{0.42} & Step~1 \\
+AT-par ($u_A$ part) & 208 & 162 & 0.15\ci{0.06}{0.23} & reading \\
+AT-perp (orthogonal part) & 190 & 104 & 0.23\ci{0.14}{0.32} & reading \\
+ART (random, seed 1) & 234 & 202 & 0.03\ci{-0.08}{0.12} & reading \\
+AT$\times$2 (dose) & 84 & 33 & 0.72\ci{0.65}{0.80} & reported only \\
+\midrule
+A2 (second A run) & 250 & 210 & 0 & reference \\
+A2 + thinking edit & 197 & 109 & 0.23\ci{0.15}{0.32} & reported only \\
+A2 + random edit & 262 & 240 & $-0.05$\ci{-0.15}{0.03} & reported only \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Does activation shift predict and cause the loops?}\label{sec:s3}
+\begin{framed}\noindent\small
+\textbf{Status.} Frozen labels (final) from a separate pre-registration (commits in Table~\ref{tab:repro};
+reviewed before the freeze). The predictor and the steering arm follow the fine-tuning-shift analysis of
+\citet{chen2025persona}; neither is claimed as new. Every claim holds for one base, one dataset and one seed per adapter, with a direction
+measured inside this model; nothing here is claimed for other models or for a universal loop axis
+\citep{lazaridis2026one}. S3a (predictor): \textbf{PASS-PREDICTOR}, tier ROBUST, \emph{not} axis-specific. S3b
+(on Arm~A): drift cancellation \textbf{KILL-CAUSE}; steering \textbf{STEER-PASS}.
+\end{framed}
+
+\paragraph{Design.} The \emph{base-owned axis} $u_{\text{base}}$ is the normalised mean difference of base-model
+residual states at layer 9 between in-loop repeat tokens and productive tokens of the base's own generations
+(2,784 tokens per class). It separates SFT-loop from productive tokens with AUC 0.985 on the development adapter's
+texts and 0.976 on Arm~A's (validity gate 0.85). The \emph{drift} of an adapter is the mean shift of
+productive-token states along $u_{\text{base}}$ on 200 base-written answers, divided by the loop/productive
+separation; the adapter generates nothing. S3a screens all 24 adapter checkpoints from the eight training runs of
+this note (D1: two learning rates, five checkpoints each; D3 A and B and D3b K05 and K10: three checkpoints each;
+D3c A2 and K2: one each) and re-measures greedy loops on 200 fresh prompts. Checkpoints of one run are not
+independent, so a run-clustered interval and a within-run correlation are reported. It
+passes if Spearman(drift, loops) $\ge 0.6$ and the partial correlation given the q1 gain (an under-fit control) has
+a bootstrap lower bound $>0$. ``Along the axis'' may be claimed only if the partial correlation given the
+\emph{total} activation shift also has lower bound $>0$, and ``loop entry'' only if the same rules hold for the
+flag-independent onset rate. S3b adds a constant vector to the output of layer 9 at every position of Arm~A: ADC
+subtracts exactly A's measured drift along the axis (the causal test); AST steers along the same axis with a dose
+chosen on a separate adapter and separate prompts; AFC cancels A's full layer-9 mean shift; AON and APC use an
+onset direction and a principal direction. An arm passes if it removes at least half of A's greedy excess (point),
+keeps $\ge 90\%$ of A's q1 gain, does not damage exact copying of 200 Thai passages (drop $\le$ 5 points; base
+copy-ok rate 1.0), passes the degenerate-output guards, and beats each of eight norm-matched random directions.
+
+\paragraph{S3a: a predictor of loops, not of the axis.} Drift predicts greedy loops across the 24 checkpoints
+(Spearman 0.872; partial given q1 gain 0.879\ci{0.703}{0.952}). The pass is ROBUST: the run-clustered interval is
+\ci{0.539}{0.928}, leaving out any one run leaves at least 0.786, and the eight 4M adapters alone give 0.905. The
+onset rate gives the same answer (0.916; partial 0.921\ci{0.779}{0.976}), so loop \emph{entry} may be claimed. But
+the total activation shift predicts as well (0.860), and the axis drift adds nothing once it is controlled (partial
+0.29\ci{-0.16}{0.72}). The allowed sentence is therefore: \emph{activation shift on base text predicts greedy loop
+count and loop entry (onset rate) across fine-tuned checkpoints of this one base}. Two reported rows qualify it. The
+association ranks recipes rather than checkpoints of one run (within-run Spearman $-0.08$), and the KL arms are the
+low-shift, low-loop end (total shift 0.085 for K10 against 0.206 for A).
+
+\paragraph{S3b: cancelling the drift fails, steering works.} Arm~A loops on 126 of the 200 prompts, the base on 15
+(Table~\ref{tab:s3}). The cancellation is exact where it is applied (realised 0.996 of A's drift at layer 9), yet
+ADC leaves 112 loops and removes 0.126\ci{0.009}{0.237} of A's excess: \textbf{KILL-CAUSE}. The claim that the drift
+causes loop entry may not be made; the drift is not irrelevant either (A$\to$ADC 14\ci{1}{28}). Cancelling A's full
+layer-9 mean shift does no better (AFC, 0.153; the pre-registered reading is that the mean shift at layer 9 is not
+the lever). Steering along the
+same direction at 0.25 of the separation, 4.6 times A's drift, leaves 64 loops and removes 0.559\ci{0.447}{0.664}. It
+keeps 0.945 of A's q1 gain, lowers copy-ok by 1.5 points (margin 5), trips no guard, and beats all eight random
+directions of its norm (random arms 106--134 loops; contrasts 42--70 loops, all ARM-BETTER): \textbf{STEER-PASS}.
+The allowed wording is that steering along the base axis removes most SFT loops at low cost (one base, one dataset,
+one seed per adapter); the lower bound of the removed fraction is below one half, and the rule is on the point. AST
+lowers both the onset rate and persistence, loops less than the KL model K10 on the same prompts
+(23\ci{6}{41}, reported), and agrees under rp 1.1 (2 loops against 13 for A). On the development adapter the same
+dose removed only 0.16\ci{0.00}{0.32} of its excess, and no admissible dose there reached one half, so the dose came
+from the rule's best-admissible branch.
+
+\begin{table}[t]
+\centering\small
+\caption{S3b on Arm~A, 200 fresh prompts, greedy (frozen pre-registration; one base, one dataset, one looping adapter).
+All steering vectors act on the output of layer 9 at every position. $f$: fraction of A's excess over the base removed;
+retained: share of A's q1 gain; copy: copy-ok rate on 200 Thai passages (A unsteered 0.995, base 1.0).}
+\label{tab:s3}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llrrrrl@{}}
+\toprule
+arm & vector (norm) & loops & $f$ [95\%] & retained & copy & label \\
+\midrule
+base & -- & 15 & -- & -- & 1.000 & -- \\
+A & -- & 126 & 0 & 1 & 0.995 & -- \\
+K10 (KL) & -- & 87 & 0.35 & 0.78 & -- & reference \\
+ADC & $-$drift along $u_{\text{base}}$ (0.047) & 112 & 0.13\ci{0.01}{0.24} & 1.00 & 0.995 & KILL-CAUSE \\
+AST & $-0.25\,\mathrm{sep}\,u_{\text{base}}$ (0.217) & 64 & 0.56\ci{0.45}{0.66} & 0.95 & 0.980 & STEER-PASS \\
+AFC & $-$full mean shift (0.206) & 109 & 0.15\ci{0.01}{0.28} & 0.95 & 0.995 & reported \\
+AON & onset direction (0.217) & 78 & 0.43\ci{0.31}{0.55} & 0.94 & 0.995 & reported \\
+APC & principal direction (0.217) & 137 & $-0.10$\ci{-0.27}{0.03} & -- & -- & reported \\
+random $\times 8$ & $\perp u_{\text{base}}$ (0.217) & 106--134 & $-0.07$ to $0.18$ & -- & -- & band \\
+AL (LP edit) & weight edit & 33 & 0.84\ci{0.74}{0.94} & 0.64 & 0.915 & reported \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Why cancellation fails while steering works (interpretation).} ADC and AST use the same direction, layer
+and positions and differ only in size (0.047 against 0.217). Per unit of norm they remove nearly the same share of
+the excess (2.7 and 2.6), so the simplest reading is an approximately linear response along $u_{\text{base}}$ in
+which the measured drift is simply too small to account for more than about an eighth of the excess. This rests on
+two points and is a hypothesis. Three measured facts point the same way. First, the drift is re-written downstream:
+after the exact layer-9 cancel, 65\% of A's drift remains at layer 12 and 80\% at layer 15, as expected when every
+layer's LoRA adds its own shift. Second, the axis share is a marker of total change: it is a near-constant fifth of
+A's mean shift, and S3a found that it predicts nothing beyond the total shift. Third, the onset direction, only 0.41
+aligned with $u_{\text{base}}$, removes 0.43 at the steering norm, so the mean-difference direction is a usable lever
+but not the only one. This matches the Step~1b pattern in weight space, where the size of the write carried the effect
+and the part orthogonal to the loop direction worked as well as the part along it. It also places the three
+interventions of this note on one picture. The KL anchor keeps the whole, distributed shift small during training and
+acts on loop entry. Unconditional offsets, the steering vector and the near-constant LP edit, lower both entry and
+persistence, with a cost that grows with their size (the LP edit keeps 0.64 of the gain and damages copying). The
+thinking edit's conditional reader acts on exit.
+
+\section{Limitations}\label{sec:limits}
+\paragraph{What this note does not show.}
+\begin{itemize}
+\item \emph{Generality.} Nothing was run on a second base model or model size (only 0.8B parameters), a second
+  language or dataset, full fine-tuning, or more than one pass. No control fine-tune in another language was run,
+  so ``Thai'' names the setting; we do not show that the loops are specific to Thai.
+\item \emph{What ``prevents'' means.} The KL anchor brings the loop excess within +5 per 200 prompts under
+  repetition-penalty decoding at two training seeds. It does not remove loops under greedy decoding, and sampling
+  was not evaluated.
+\item \emph{Quality.} A loop is a verbatim 10-gram repetition flagged by a detector. No human or model judge rated
+  the answers, so we do not show that the non-looping answers are good Thai or correct.
+\item \emph{Seeds.} The KL comparison has two training seeds. Every other arm, edit and steering result rests on
+  one training run per adapter; intervals are over prompts, not over training runs.
+\item \emph{Alternatives.} The KL term was not compared with related regularisers
+  \citep{xu2026mask,daras2026ambient,yanagisawa2026liminal}, and only $\lambda\in\{0.5,1\}$ was tried.
+\item \emph{Causes.} The drift-as-cause hypothesis was killed, a causal shared axis was not shown, and the
+  under-fitting account of Section~\ref{sec:diagnosis} is a post-hoc trend ($n=6$).
+\item \emph{Transfer of edits and steering.} Both edits and the steering vector were tested on one looping adapter
+  (the thinking edit also on a second run of the same recipe, reported only).
+\end{itemize}
+\paragraph{Further limitations.}
+\begin{itemize}
+\item \textbf{One base model, one data population.} All results are for Qwen3.5-0.8B in non-thinking mode on
+  WangchanThaiInstruct. The seed-2 plan shares 56\% of its rows with seed 1, so D3c replicates training-run noise
+  (order, row subset, initialisation), not a new data source. We have not tested a second base or a second
+  language.
+\item \textbf{The fix is for penalised decoding only.} The gate is on rp 1.1. Under greedy decoding the KL arms
+  still loop on 84--87 of 200 prompts, against 11--16 for the base. The shipped generation config therefore sets
+  rp 1.1.
+\item \textbf{An automatic loop detector, no human rating.} Loops are an n-gram heuristic (at least 50 tokens,
+  fewer than half of the 10-grams distinct). No human rater judged output quality or factual accuracy; a
+  source-masked human read was pre-registered as a secondary route but never triggered. Thai-script ratio and
+  knowledge gates are the only other quality signals.
+\item \textbf{Cost of the anchor.} $\lambda=1$ keeps about 78\% of the q1 gain and gives back part of the
+  knowledge-gate gains (Belebele-th 0.458 against 0.524 for the unanchored arm; not tested). We measured two values
+  of $\lambda$ and no schedule. q1 is teacher-forced NLL on the same distribution and mostly measures style adaptation, so it
+  makes no knowledge claim. XNLI-th is machine-translated, and at 0.8B some multiple-choice gates sit near chance.
+\item \textbf{Single reference runs.} D3b compares against one Arm~A run; only D3c gives a second A. The diagnosis
+  in Section~\ref{sec:diagnosis} is post hoc, with $n=6$ checkpoints and one seed for its correlations.
+\item \textbf{The mechanism probe is exploratory.} It uses one seed per adapter. The two exit measures disagree in
+  sign. The loop axis is partly a copy axis, and how much of it is specific to loops is not characterised.
+\item \textbf{The edit test is narrow.} Each edit is compared with four matched random edits (direction-specific
+  under the frozen rule), but the decomposition test did not show a causal ``shared axis'' (its split is not norm-matched, and the
+  dose row suggests that the size of the write matters). The doubled edit has no cost measurement. The LP edit was fitted once, with the recipe's
+  hyper-parameters, and its matched random controls were themselves harmful (all four seeds).
+\item \textbf{The predictor and steering results are narrow.} S3a's predictor is not axis-specific, ranks recipes
+  rather than checkpoints of one run, and a comparable statement exists for other traits \citep{chen2025persona}. The
+  steering arm was tested on one looping adapter at one layer; its dose came from the best-admissible branch, the
+  same dose removed much less on the development adapter, the lower bound of its effect is below one half, and only
+  q1 gain and copying were measured as costs (no knowledge gates). The linear-response reading of the cancellation
+  result rests on two points; neither a dose ladder for the cancellation nor a whole-depth cancellation was run.
+\item \textbf{Web-only prior art.} The thinking-loop edit and two LP recipes we build on are blog posts that have
+  not been peer reviewed \citep{takehi2026sparks,barry2026lp,khamis2026aha}, in a niche that is moving fast.
+\item \textbf{LLM-assisted pipeline.} Code, analyses and reviews were produced with LLM assistance. Frozen verdicts
+  were computed by tested scripts from raw files, and every number here was checked against those files. The
+  subjective forecasts mentioned in Section~\ref{sec:setup} were also made by an LLM reviewer.
+\end{itemize}
+
+\section{Reproducibility statement}\label{sec:repro}
+All pre-registrations, deviation logs, run scripts, tests and result files are under version control in a
+repository that is not yet public. The commits in Table~\ref{tab:repro} fix each experiment's thresholds and code
+before its GPU run; the hashes are given so that a later release can be checked against them. Every table and figure
+in this note is built from committed result files. The shipped model is the K10 adapter merged
+into bf16, with a \texttt{generation\_config.json} that sets EOS [248046, 248044], pad 248044, greedy, rp 1.1 and
+1,024 new tokens. Without this file a bare \texttt{generate()} would stop only on token 248044 and run past the
+chat terminator. Software: torch 2.14.1 (CUDA 13.0) and transformers 5.19.0, recorded per run. Adapters and the
+merged model are not yet public.
+
+\begin{table}[h]
+\centering\small
+\caption{Pre-registration and result commits (short hashes in the project repository, not yet public).}
+\label{tab:repro}
+\begin{tabular}{@{}lll@{}}
+\toprule
+experiment & threshold lock / freeze & result commit \\
+\midrule
+D1 envelope & 9ab904b (frozen before the run) & 7df03fd \\
+D1b re-evaluation & deviation D2, 87c0f98 (before data) & e926314 \\
+Root-cause analysis (CPU) & -- (analysis only) & 94f8417 \\
+D3 recipe + self-distillation & 78bb857 / 3632c57 & 2620914 \\
+D3b KL-to-base & f270914 / fc5341b & 1f3c7b8 \\
+D3c seed-2 replication & 8b18651 / c3111eb & f9f49aa, 1bde668 \\
+R1 Step~0 (exploratory) & gate f0c7316, deviation af91f65 & 3e224a2 \\
+R1 Step~1 (incl.\ four-seed specificity) & 7235bbf / 9ba83ed & 6e30a67, dd72140 \\
+R1 Step~1b (decomposition) & 9ba83ed (\S14) / 68c714f & 477d297 \\
+S3 predictor + cancellation/steering & 7e29024 / d796dd9 & dbcd750 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\appendix
+\section{Evidence status of each claim}\label{app:map}
+\begin{tabularx}{\linewidth}{@{}p{5.0cm}p{2.1cm}X@{}}
+\toprule
+claim & experiment & evidence status and scope \\
+\midrule
+Loops appear; knowledge gates pass & D1 & pre-registered gate (greedy, cap 256); one training seed per learning rate; 200 prompts \\
+Decoding fix (cap 1,024, rp 1.1) fails & D1b & deviation declared before the data; same adapters; 200 prompts \\
+Not EOS/template; loops track fit; base locks in & diagnosis & post hoc, not pre-registered; $n=6$ checkpoints; probes on 24--36 prompts \\
+Recipe and self-distillation: NEITHER & D3 & pre-registered; one run per arm; 200 fresh prompts \\
+KL $\lambda=1$ passes the rp gate (confirmed) & D3b & pre-registered; one run; 200 fresh prompts \\
+Replication; pooled 19\ci{10}{28} & D3c & pre-registered; second training seed (56\% shared rows); 200 fresh prompts \\
+Loop axis, overlap, drift, entry vs teacher-forced exit & R1 Step~0 & exploratory; kill line written in advance; one run per adapter \\
+Onset/persistence (Table~\ref{tab:onset}) & -- & exploratory; points only; data already seen \\
+Edit labels, mechanism, complementarity & R1 Step~1 & pre-registered; one adapter, one LP fit; 400 fresh prompts \\
+Edits are direction-specific & R1 Step~1 & pre-registered; four matched random edits each \\
+Decomposition: shared axis not shown & R1 Step~1b & pre-registered reading; split not norm-matched \\
+Dose; second Arm~A & R1 Step~1b & reported only, no rule; no cost measured for the dose \\
+Shift predicts loops and entry; not axis-specific & S3a & pre-registered; 24 checkpoints of 8 runs; 200 fresh prompts \\
+Cancellation fails; steering passes & S3b & pre-registered; one adapter, one layer; eight random directions \\
+Linear-response reading of S3b & -- & hypothesis (two points) \\
+\bottomrule
+\end{tabularx}
+
+\section{Literature search record}\label{app:search}
+Statements of the form ``we did not find'' in this note refer to the following search, run on 19 November 2026.
+We sent 39 keyword queries and one identifier lookup to the arXiv API (title and abstract fields, top 25 hits by
+relevance) and screened the
+hits by title and abstract. The queries cover five themes; one example each:
+(i) repetition or degeneration loops after fine-tuning
+  (\texttt{abs:repetition AND abs:"fine-tuning" AND (abs:loop OR abs:loops OR abs:degeneration)});
+(ii) KL or distillation to the base model as a regulariser
+  (\texttt{abs:"KL" AND abs:"base model" AND abs:"fine-tuning" AND abs:forgetting AND abs:"language model"});
+(iii) steering or weight edits against repetition
+  (\texttt{abs:"activation steering" AND (abs:loop OR abs:loops OR abs:repetition)});
+(iv) activation directions that predict behaviour after fine-tuning
+  (\texttt{abs:"persona vectors"});
+(v) repetition after instruction tuning in Thai or other low-resource languages
+  (\texttt{abs:Thai AND abs:"fine-tuning" AND (abs:repetition OR abs:repetitive OR abs:degeneration OR abs:loop)},
+  0 hits).
+Four further full-text queries were answered by OpenAlex; six more OpenAlex queries and the Semantic Scholar API
+returned rate-limit errors, so those sources are covered only partly. ACL Anthology records were used to verify
+venues, not searched separately. The search is keyword-based and can miss work that uses other terms; papers
+published without an arXiv version are covered poorly.
+
+\end{document}

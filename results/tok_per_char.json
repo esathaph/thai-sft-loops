@@ -1,0 +1,93 @@
+{
+ "n_samples": 200,
+ "seed": 0,
+ "note": "text = instruction[+input]+output, no chat template; chars = Python len() code points",
+ "thai_WangchanThaiInstruct_train": {
+  "mean_chars": 3393.24,
+  "mean_utf8_bytes": 9436.375
+ },
+ "english_alpaca_cleaned": {
+  "mean_chars": 761.855,
+  "mean_utf8_bytes": 762.285
+ },
+ "Qwen/Qwen3-0.6B": {
+  "vocab": 151669,
+  "thai_WangchanThaiInstruct_train": {
+   "tokens_per_char": 0.5506551260741945,
+   "chars_per_token": 1.8160186887377876,
+   "bytes_per_token": 5.050227320772489,
+   "mean_tokens_per_sample": 1868.505,
+   "median_tokens_per_sample": 1039.0,
+   "total_tokens": 373701
+  },
+  "english_alpaca_cleaned": {
+   "tokens_per_char": 0.2061153369079418,
+   "chars_per_token": 4.851652550468064,
+   "bytes_per_token": 4.854390880723429,
+   "mean_tokens_per_sample": 157.03,
+   "median_tokens_per_sample": 128.5,
+   "total_tokens": 31406
+  },
+  "thai_over_english_tokens_per_char": 2.671587346846179
+ },
+ "Qwen/Qwen3.5-0.8B": {
+  "vocab": 248070,
+  "thai_WangchanThaiInstruct_train": {
+   "tokens_per_char": 0.2691247892869352,
+   "chars_per_token": 3.715748380703128,
+   "bytes_per_token": 10.333249379931122,
+   "mean_tokens_per_sample": 913.205,
+   "median_tokens_per_sample": 515.5,
+   "total_tokens": 182641
+  },
+  "english_alpaca_cleaned": {
+   "tokens_per_char": 0.21046655859710836,
+   "chars_per_token": 4.751348654463812,
+   "bytes_per_token": 4.7540303720103525,
+   "mean_tokens_per_sample": 160.345,
+   "median_tokens_per_sample": 130.5,
+   "total_tokens": 32069
+  },
+  "thai_over_english_tokens_per_char": 1.2787057054613364
+ },
+ "Qwen/Qwen2.5-1.5B-Instruct": {
+  "vocab": 151665,
+  "thai_WangchanThaiInstruct_train": {
+   "tokens_per_char": 0.5506551260741945,
+   "chars_per_token": 1.8160186887377876,
+   "bytes_per_token": 5.050227320772489,
+   "mean_tokens_per_sample": 1868.505,
+   "median_tokens_per_sample": 1039.0,
+   "total_tokens": 373701
+  },
+  "english_alpaca_cleaned": {
+   "tokens_per_char": 0.2061153369079418,
+   "chars_per_token": 4.851652550468064,
+   "bytes_per_token": 4.854390880723429,
+   "mean_tokens_per_sample": 157.03,
+   "median_tokens_per_sample": 128.5,
+   "total_tokens": 31406
+  },
+  "thai_over_english_tokens_per_char": 2.671587346846179
+ },
+ "scb10x/typhoon2-qwen2.5-7b": {
+  "vocab": 151665,
+  "thai_WangchanThaiInstruct_train": {
+   "tokens_per_char": 0.5506551260741945,
+   "chars_per_token": 1.8160186887377876,
+   "bytes_per_token": 5.050227320772489,
+   "mean_tokens_per_sample": 1868.505,
+   "median_tokens_per_sample": 1039.0,
+   "total_tokens": 373701
+  },
+  "english_alpaca_cleaned": {
+   "tokens_per_char": 0.2061153369079418,
+   "chars_per_token": 4.851652550468064,
+   "bytes_per_token": 4.854390880723429,
+   "mean_tokens_per_sample": 157.03,
+   "median_tokens_per_sample": 128.5,
+   "total_tokens": 31406
+  },
+  "thai_over_english_tokens_per_char": 2.671587346846179
+ }
+}

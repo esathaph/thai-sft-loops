@@ -1,0 +1,255 @@
+\begin{thebibliography}{46}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Adila et~al.(2026)Adila, Cooper, Yun, Trost, and Sala]{adila2026weight}
+Dyah Adila, John Cooper, Alexander Yun, Avi Trost, and Frederic Sala.
+\newblock Weight updates as activation shifts: A principled framework for steering.
+\newblock \emph{arXiv preprint arXiv:2603.00425}, 2026.
+
+\bibitem[Bandarkar et~al.(2024)Bandarkar, Liang, Muller, Artetxe, Shukla, Husa, Goyal, Krishnan, Zettlemoyer, and Khabsa]{bandarkar2024belebele}
+Lucas Bandarkar, Davis Liang, Benjamin Muller, Mikel Artetxe, Satya~Narayan Shukla, Donald Husa, Naman Goyal, Abhinandan Krishnan, Luke Zettlemoyer, and Madian Khabsa.
+\newblock The {Belebele} benchmark: a parallel reading comprehension dataset in 122 language variants.
+\newblock In \emph{Proceedings of the 62nd Annual Meeting of the Association for Computational Linguistics (ACL), Volume 1: Long Papers}, pages 749--775, 2024.
+\newblock \doi{10.18653/v1/2024.acl-long.44}.
+
+\bibitem[Barry(2026)]{barry2026lp}
+Nathan Barry.
+\newblock Can a linear program do weight-space programming?
+\newblock Blog post, \url{https://nathan.rs/posts/weight-space-lp}, November 2026.
+\newblock Web-only, not peer reviewed. Dated 9 November 2026 on the page; accessed 16 November 2026.
+
+\bibitem[Biderman et~al.(2024)Biderman, Portes, Gonzalez~Ortiz, Paul, Greengard, Jennings, King, Havens, Chiley, Frankle, Blakeney, and Cunningham]{biderman2024lora}
+Dan Biderman, Jacob Portes, Jose~Javier Gonzalez~Ortiz, Mansheej Paul, Philip Greengard, Connor Jennings, Daniel King, Sam Havens, Vitaliy Chiley, Jonathan Frankle, Cody Blakeney, and John~P. Cunningham.
+\newblock {LoRA} learns less and forgets less.
+\newblock \emph{Transactions on Machine Learning Research (TMLR)}, 2024.
+
+\bibitem[Carlsson et~al.(2025)Carlsson, Liu, Ward, Kurfali, and Nivre]{carlsson2025hyperfitting}
+Fredrik Carlsson, Fangyu Liu, Daniel Ward, Murathan Kurfali, and Joakim Nivre.
+\newblock The hyperfitting phenomenon: Sharpening and stabilizing {LLMs} for open-ended text generation.
+\newblock In \emph{International Conference on Learning Representations (ICLR)}, 2025.
+
+\bibitem[Chen et~al.(2025)Chen, Arditi, Sleight, Evans, and Lindsey]{chen2025persona}
+Runjin Chen, Andy Arditi, Henry Sleight, Owain Evans, and Jack Lindsey.
+\newblock Persona vectors: Monitoring and controlling character traits in language models.
+\newblock \emph{arXiv preprint arXiv:2507.21509}, 2025.
+
+\bibitem[Conneau et~al.(2018)Conneau, Rinott, Lample, Williams, Bowman, Schwenk, and Stoyanov]{conneau2018xnli}
+Alexis Conneau, Ruty Rinott, Guillaume Lample, Adina Williams, Samuel~R. Bowman, Holger Schwenk, and Veselin Stoyanov.
+\newblock {XNLI}: Evaluating cross-lingual sentence representations.
+\newblock In \emph{Proceedings of the 2018 Conference on Empirical Methods in Natural Language Processing (EMNLP)}, pages 2475--2485, 2018.
+\newblock \doi{10.18653/v1/D18-1269}.
+
+\bibitem[Daras et~al.(2026)Daras, Papachristou, Klivans, Torralba, and Daskalakis]{daras2026ambient}
+Giannis Daras, Marios Papachristou, Adam Klivans, Antonio Torralba, and Constantinos Daskalakis.
+\newblock Ambient {LLMs}: Data-efficient supervised fine-tuning via temperature matching.
+\newblock \emph{arXiv preprint arXiv:2611.23229}, 2026.
+
+\bibitem[De~Negri et~al.(2026)De~Negri, Sartori, Baggi, Reihs, {\v{D}}urech, El-Assady, Pyatkin, and Hedstr{\"o}m]{denegri2026prewarn}
+Marco De~Negri, Luca Sartori, Lorenzo Baggi, Moritz Reihs, Eduard~Frank {\v{D}}urech, Mennatallah El-Assady, Valentina Pyatkin, and Anna Hedstr{\"o}m.
+\newblock Detection is not early warning: Evaluating token-level alarms on language model failures.
+\newblock \emph{arXiv preprint arXiv:2611.16803}, 2026.
+
+\bibitem[Duan et~al.(2026)Duan, Pang, Wei, Duan, Tian, Xu, Deng, Yin, and Cheng]{duan2026circular}
+Zenghao Duan, Liang Pang, Zihao Wei, Wenbin Duan, Yuxin Tian, Shicheng Xu, Jingcheng Deng, Zhiyi Yin, and Xueqi Cheng.
+\newblock Circular reasoning: Understanding self-reinforcing loops in large reasoning models.
+\newblock \emph{arXiv preprint arXiv:2601.05693}, 2026.
+
+\bibitem[Guan and Huang(2023)]{guan2023selfcontrastive}
+Jian Guan and Minlie Huang.
+\newblock Mitigating the learning bias towards repetition by self-contrastive training for open-ended generation.
+\newblock In \emph{Findings of the Association for Computational Linguistics: ACL 2023}, pages 6897--6909, 2023.
+\newblock \doi{10.18653/v1/2023.findings-acl.431}.
+
+\bibitem[Hendrycks et~al.(2021)Hendrycks, Burns, Basart, Zou, Mazeika, Song, and Steinhardt]{hendrycks2021mmlu}
+Dan Hendrycks, Collin Burns, Steven Basart, Andy Zou, Mantas Mazeika, Dawn Song, and Jacob Steinhardt.
+\newblock Measuring massive multitask language understanding.
+\newblock In \emph{International Conference on Learning Representations (ICLR)}, 2021.
+
+\bibitem[Hiraoka and Inui(2025)]{hiraoka2025repetition}
+Tatsuya Hiraoka and Kentaro Inui.
+\newblock Repetition neurons: How do language models produce repetitions?
+\newblock In \emph{Proceedings of the 2025 Conference of the Nations of the Americas Chapter of the Association for Computational Linguistics (NAACL), Volume 2: Short Papers}, pages 483--495, 2025.
+\newblock \doi{10.18653/v1/2025.naacl-short.41}.
+
+\bibitem[Holtzman et~al.(2020)Holtzman, Buys, Du, Forbes, and Choi]{holtzman2020curious}
+Ari Holtzman, Jan Buys, Li~Du, Maxwell Forbes, and Yejin Choi.
+\newblock The curious case of neural text degeneration.
+\newblock In \emph{International Conference on Learning Representations (ICLR)}, 2020.
+
+\bibitem[Hu et~al.(2022)Hu, Shen, Wallis, Allen-Zhu, Li, Wang, Wang, and Chen]{hu2022lora}
+Edward~J. Hu, Yelong Shen, Phillip Wallis, Zeyuan Allen-Zhu, Yuanzhi Li, Shean Wang, Lu~Wang, and Weizhu Chen.
+\newblock {LoRA}: Low-rank adaptation of large language models.
+\newblock In \emph{International Conference on Learning Representations (ICLR)}, 2022.
+
+\bibitem[Ivgi et~al.(2024)Ivgi, Yoran, Berant, and Geva]{ivgi2024loops}
+Maor Ivgi, Ori Yoran, Jonathan Berant, and Mor Geva.
+\newblock From loops to oops: Fallback behaviors of language models under uncertainty.
+\newblock \emph{arXiv preprint arXiv:2407.06071}, 2024.
+
+\bibitem[Keskar et~al.(2019)Keskar, McCann, Varshney, Xiong, and Socher]{keskar2019ctrl}
+Nitish~Shirish Keskar, Bryan McCann, Lav~R. Varshney, Caiming Xiong, and Richard Socher.
+\newblock {CTRL}: A conditional transformer language model for controllable generation.
+\newblock \emph{arXiv preprint arXiv:1909.05858}, 2019.
+
+\bibitem[Khamis et~al.(2026)Khamis, Tutunov, and Bou~Ammar]{khamis2026aha}
+Ahmed Khamis, Rasul Tutunov, and Haitham Bou~Ammar.
+\newblock Who needs an {LLM} to program an {LLM}? ({AHA}).
+\newblock Blog post, \url{https://haithamb.github.io/aha/}, November 2026.
+\newblock Web-only, not peer reviewed. Published 15 November 2026; accessed 16 November 2026.
+
+\bibitem[Lazaridis et~al.(2026)Lazaridis, Sharma, Bates, King, Lu, and FitzGerald]{lazaridis2026one}
+Aristotelis Lazaridis, Aman Sharma, Dylan Bates, Brian King, Vincent Lu, and Jack FitzGerald.
+\newblock When can one neuron fix repetition loops in {LLMs}?
+\newblock \emph{arXiv preprint arXiv:2606.13705}, 2026.
+\newblock Version 2.
+
+\bibitem[Lee et~al.(2026)Lee, Park, Jang, Ryu, Kim, Lee, Suh, and Kim]{lee2026focus}
+Junyoung Lee, Sehyeon Park, Shinhyoung Jang, Seonha Ryu, Hojeong Kim, Hyunsei Lee, Il~Hong Suh, and Yeseong Kim.
+\newblock {FOCUS} \& {RePAIR}: Mitigating text degeneration via token-level guidance for pruned large language models.
+\newblock \emph{arXiv preprint arXiv:2608.26676}, 2026.
+
+\bibitem[Li et~al.(2023)Li, Lan, Fu, Cai, Liu, Collier, Watanabe, and Su]{li2023repetition}
+Huayang Li, Tian Lan, Zihao Fu, Deng Cai, Lemao Liu, Nigel Collier, Taro Watanabe, and Yixuan Su.
+\newblock Repetition in repetition out: Towards understanding neural text degeneration from the data perspective.
+\newblock In \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2023.
+
+\bibitem[Li and Hoiem(2016)]{li2016lwf}
+Zhizhong Li and Derek Hoiem.
+\newblock Learning without forgetting.
+\newblock In \emph{European Conference on Computer Vision (ECCV)}, volume 9908 of \emph{Lecture Notes in Computer Science}, pages 614--629, 2016.
+\newblock \doi{10.1007/978-3-319-46493-0_37}.
+\newblock Journal version: IEEE TPAMI 40(12):2935--2947, 2018, doi:10.1109/TPAMI.2017.2773081; arXiv:1606.09282.
+
+\bibitem[Limkonchotiwat et~al.(2025)Limkonchotiwat, Tuchinda, Lowphansirikul, Nonesung, Tasawong, Aji, Udomcharoenchaikit, and Nutanong]{limkonchotiwat2025wangchan}
+Peerat Limkonchotiwat, Pume Tuchinda, Lalita Lowphansirikul, Surapon Nonesung, Panuthep Tasawong, Alham~Fikri Aji, Can Udomcharoenchaikit, and Sarana Nutanong.
+\newblock {WangchanThaiInstruct}: An instruction-following dataset for culture-aware, multitask, and multi-domain evaluation in {Thai}.
+\newblock In \emph{Proceedings of the 2025 Conference on Empirical Methods in Natural Language Processing (EMNLP)}, pages 3535--3558, 2025.
+\newblock \doi{10.18653/v1/2025.emnlp-main.175}.
+
+\bibitem[Mahaut and Franzon(2025)]{mahaut2025repetitions}
+Mat{\'e}o Mahaut and Francesca Franzon.
+\newblock Repetitions are not all alike: distinct mechanisms sustain repetition in language models.
+\newblock \emph{arXiv preprint arXiv:2504.01100}, 2025.
+
+\bibitem[Pairatsuppawat et~al.(2025)Pairatsuppawat, Tachaapornchai, Kusolsomboon, Chaiwong, Chay-intr, Viriyayudhakorn, Ketui, and Wong]{pairatsuppawat2025siamgpt}
+Thittipat Pairatsuppawat, Abhibhu Tachaapornchai, Paweekorn Kusolsomboon, Chutikan Chaiwong, Thodsaporn Chay-intr, Kobkrit Viriyayudhakorn, Nongnuch Ketui, and Aslan~B. Wong.
+\newblock {SiamGPT}: Quality-first fine-tuning for stable {Thai} text generation.
+\newblock \emph{arXiv preprint arXiv:2512.19455}, 2025.
+
+\bibitem[Panickssery et~al.(2023)Panickssery, Gabrieli, Schulz, Tong, Hubinger, and Turner]{panickssery2024caa}
+Nina Panickssery, Nick Gabrieli, Julian Schulz, Meg Tong, Evan Hubinger, and Alexander~Matt Turner.
+\newblock Steering {Llama 2} via contrastive activation addition.
+\newblock \emph{arXiv preprint arXiv:2312.06681}, 2023.
+
+\bibitem[Pipatanakul et~al.(2023)Pipatanakul, Jirabovonvisut, Manakul, Sripaisarnmongkol, Patomwong, Chokchainant, and Tharnpipitchai]{pipatanakul2023typhoon}
+Kunat Pipatanakul, Phatrasek Jirabovonvisut, Potsawee Manakul, Sittipong Sripaisarnmongkol, Ruangsak Patomwong, Pathomporn Chokchainant, and Kasima Tharnpipitchai.
+\newblock Typhoon: {Thai} large language models.
+\newblock \emph{arXiv preprint arXiv:2312.13951}, 2023.
+
+\bibitem[Ponti et~al.(2020)Ponti, Glava{\v{s}}, Majewska, Liu, Vuli{\'c}, and Korhonen]{ponti2020xcopa}
+Edoardo~Maria Ponti, Goran Glava{\v{s}}, Olga Majewska, Qianchu Liu, Ivan Vuli{\'c}, and Anna Korhonen.
+\newblock {XCOPA}: A multilingual dataset for causal commonsense reasoning.
+\newblock In \emph{Proceedings of the 2020 Conference on Empirical Methods in Natural Language Processing (EMNLP)}, 2020.
+\newblock \doi{10.18653/v1/2020.emnlp-main.185}.
+
+\bibitem[{Qwen Team}(2026)]{qwen35card}
+{Qwen Team}.
+\newblock {Qwen3.5-0.8B} model card.
+\newblock \url{https://huggingface.co/Qwen/Qwen3.5-0.8B}, 2026.
+\newblock Web-only. Accessed 16 November 2026.
+
+\bibitem[Ren and Sutherland(2024)]{ren2025learning}
+Yi~Ren and Danica~J. Sutherland.
+\newblock Learning dynamics of {LLM} finetuning.
+\newblock \emph{arXiv preprint arXiv:2407.10490}, 2024.
+
+\bibitem[Shenfeld et~al.(2025)Shenfeld, Pari, and Agrawal]{shenfeld2025razor}
+Idan Shenfeld, Jyothish Pari, and Pulkit Agrawal.
+\newblock {RL}'s razor: Why online reinforcement learning forgets less.
+\newblock \emph{arXiv preprint arXiv:2509.04259}, 2025.
+
+\bibitem[Takehi et~al.(2026)Takehi, Teoh, Zhang, and Khattab]{takehi2026sparks}
+Rikiya Takehi, Jayden Teoh, Alex Zhang, and Omar Khattab.
+\newblock Sparks of weight-space programming: {LLMs} can natively read \& write neural network weights.
+\newblock Blog post, \url{https://rikiyat.github.io/blog/weight-space-programming/}; released checkpoint \url{https://huggingface.co/RikiyaT/Qwen3.5-0.8B-weight-space-programming}, November 2026.
+\newblock Web-only, not peer reviewed. Posted 2 November 2026; accessed 16 November 2026.
+
+\bibitem[Turner et~al.(2023)Turner, Thiergart, Leech, Udell, Vazquez, Mini, and MacDiarmid]{turner2023actadd}
+Alexander~Matt Turner, Lisa Thiergart, Gavin Leech, David Udell, Juan~J. Vazquez, Ulisse Mini, and Monte MacDiarmid.
+\newblock Steering language models with activation engineering.
+\newblock \emph{arXiv preprint arXiv:2308.10248}, 2023.
+
+\bibitem[Wang et~al.(2024)Wang, Li, Lian, Ma, Song, and Wei]{wang2024mt}
+Weichuan Wang, Zhaoyi Li, Defu Lian, Chen Ma, Linqi Song, and Ying Wei.
+\newblock Mitigating the language mismatch and repetition issues in {LLM}-based machine translation via model editing.
+\newblock In \emph{Proceedings of the 2024 Conference on Empirical Methods in Natural Language Processing (EMNLP)}, pages 15681--15700, 2024.
+\newblock \doi{10.18653/v1/2024.emnlp-main.879}.
+
+\bibitem[Welleck et~al.(2020)Welleck, Kulikov, Roller, Dinan, Cho, and Weston]{welleck2020neural}
+Sean Welleck, Ilia Kulikov, Stephen Roller, Emily Dinan, Kyunghyun Cho, and Jason Weston.
+\newblock Neural text generation with unlikelihood training.
+\newblock In \emph{International Conference on Learning Representations (ICLR)}, 2020.
+
+\bibitem[Xu et~al.(2022)Xu, Liu, Yan, Cai, Li, and Li]{xu2022learning}
+Jin Xu, Xiaojiang Liu, Jianhao Yan, Deng Cai, Huayang Li, and Jian Li.
+\newblock Learning to break the loop: Analyzing and mitigating repetitions for neural text generation.
+\newblock In \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2022.
+
+\bibitem[Xu et~al.(2026)Xu, Garg, Saratchandran, and Lucey]{xu2026mask}
+Runze Xu, Arpit Garg, Hemanth Saratchandran, and Simon Lucey.
+\newblock Mask the target: A plug-and-play regularizer against {LoRA} forgetting.
+\newblock \emph{arXiv preprint arXiv:2605.29498}, 2026.
+
+\bibitem[{yahma}(2023)]{alpacacleaned}
+{yahma}.
+\newblock alpaca-cleaned.
+\newblock Hugging Face dataset, \url{https://huggingface.co/datasets/yahma/alpaca-cleaned}, 2023.
+\newblock Web-only dataset card (created March 2023 per the Hugging Face API).
+
+\bibitem[Yanagisawa et~al.(2026)Yanagisawa, Gho, {Rajendran Ramesh Babu Manoj Narender}, Zhu, Panwar, and Mari]{yanagisawa2026liminal}
+Atsushi Yanagisawa, Brendan Gho, {Rajendran Ramesh Babu Manoj Narender}, Kevin Zhu, Madhur Panwar, and Antonio Mari.
+\newblock On mitigation of subliminal learning in large language models.
+\newblock \emph{arXiv preprint arXiv:2609.22215}, 2026.
+
+\bibitem[Yang et~al.(2024)Yang, Pang, Feng, Wang, Chen, Zhu, and Liu]{yang2024sdft}
+Zhaorui Yang, Tianyu Pang, Haozhe Feng, Han Wang, Wei Chen, Minfeng Zhu, and Qian Liu.
+\newblock Self-distillation bridges distribution gap in language model fine-tuning.
+\newblock In \emph{Proceedings of the 62nd Annual Meeting of the Association for Computational Linguistics (ACL), Volume 1: Long Papers}, pages 1028--1043, 2024.
+\newblock \doi{10.18653/v1/2024.acl-long.58}.
+
+\bibitem[Yao et~al.(2025)Yao, Yang, Xu, Hu, Li, and Wang]{yao2025repeat}
+Junchi Yao, Shu Yang, Jianhua Xu, Lijie Hu, Mengdi Li, and Di~Wang.
+\newblock Understanding the repeat curse in large language models from a feature perspective.
+\newblock In \emph{Findings of the Association for Computational Linguistics: ACL 2025}, pages 7787--7815, 2025.
+\newblock \doi{10.18653/v1/2025.findings-acl.406}.
+
+\bibitem[Yu et~al.(2026)Yu, Yu, Jiang, Surana, Mundada, Kim, Yao, McAuley, and Wu]{yu2026sophia}
+Sheldon Yu, Tong Yu, Xunyi Jiang, Rohan Surana, Gagan Mundada, Sungchul Kim, Lina Yao, Julian McAuley, and Junda Wu.
+\newblock Can we break {LLMs} out of self-loops? fine-grained reasoning control with activation steering.
+\newblock \emph{arXiv preprint arXiv:2607.18100}, 2026.
+
+\bibitem[Zhang et~al.(2026)Zhang, Zhou, Gao, Zhang, Zhou, Meng, Sun, and Su]{zhang2026trc}
+Yuanhe Zhang, Xinyao Zhou, Haoran Gao, Yuyao Zhang, Zhenhong Zhou, Fanyu Meng, Li~Sun, and Sen Su.
+\newblock Uncovering uncontrolled repetition through residual stream dynamics.
+\newblock \emph{arXiv preprint arXiv:2609.38802}, 2026.
+
+\bibitem[Zheng et~al.(2025)Zheng, Cai, Qiu, and Ma]{zheng2025spurious}
+Junhao Zheng, Xidi Cai, Shengjie Qiu, and Qianli Ma.
+\newblock Spurious forgetting in continual learning of language models.
+\newblock In \emph{International Conference on Learning Representations (ICLR)}, 2025.
+
+\bibitem[Zhou et~al.(2023)Zhou, Liu, Xu, Iyer, Sun, Mao, Ma, Efrat, Yu, Yu, Zhang, Ghosh, Lewis, Zettlemoyer, and Levy]{zhou2023lima}
+Chunting Zhou, Pengfei Liu, Puxin Xu, Srini Iyer, Jiao Sun, Yuning Mao, Xuezhe Ma, Avia Efrat, Ping Yu, Lili Yu, Susan Zhang, Gargi Ghosh, Mike Lewis, Luke Zettlemoyer, and Omer Levy.
+\newblock {LIMA}: Less is more for alignment.
+\newblock In \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2023.
+
+\bibitem[Zou et~al.(2023)Zou, Phan, Chen, Campbell, Guo, Ren, Pan, Yin, Mazeika, Dombrowski, Goel, Li, Byun, Wang, Mallen, Basart, Koyejo, Song, Fredrikson, Kolter, and Hendrycks]{zou2023repe}
+Andy Zou, Long Phan, Sarah Chen, James Campbell, Phillip Guo, Richard Ren, Alexander Pan, Xuwang Yin, Mantas Mazeika, Ann-Kathrin Dombrowski, Shashwat Goel, Nathaniel Li, Michael~J. Byun, Zifan Wang, Alex Mallen, Steven Basart, Sanmi Koyejo, Dawn Song, Matt Fredrikson, J.~Zico Kolter, and Dan Hendrycks.
+\newblock Representation engineering: A top-down approach to {AI} transparency.
+\newblock \emph{arXiv preprint arXiv:2310.01405}, 2023.
+
+\end{thebibliography}

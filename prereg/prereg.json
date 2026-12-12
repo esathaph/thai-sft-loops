@@ -1,0 +1,72 @@
+{
+  "id": "LOCAL-FT-D1-ENVELOPE",
+  "date": "2026-11-11",
+  "design_source": "lines/LOCAL-FT/20_FABLE_DESIGN_2026-11-11.md sections 1.3, 1.4, 4 (D1)",
+  "base": "Qwen/Qwen3.5-0.8B",
+  "fallback_base": "Qwen/Qwen2.5-1.5B-Instruct",
+  "offline": true,
+  "data": {
+    "train": "airesearch/WangchanThaiInstruct train parquet (32,207 rows); order = random.Random(seed_train).shuffle",
+    "q1_heldout": "WangchanThaiInstruct test parquet (7,793 rows, disjoint from train by the dataset's own split): n_q1 rows by random.Random(seed_eval).sample",
+    "q5_prompts": "n_q5 test rows not in q1 set, empty Input, Instruction <= 300 chars, random.Random(seed_eval+1).sample",
+    "alpaca_heldout": "yahma/alpaca-cleaned, n_alpaca rows by random.Random(seed_eval+2).sample (never trained on)",
+    "seed_train": 1,
+    "seed_eval": 0,
+    "seed_lora_init": 0,
+    "n_q1": 500,
+    "n_q5": 200,
+    "n_alpaca": 300,
+    "train_maxlen": 1024,
+    "eval_maxlen": 2048
+  },
+  "format": "chat template, enable_thinking=False; prompt = Instruction [+ blank line + Input]; supervised span = Output tokens + <|im_end|>; prompt and output tokenised separately",
+  "training": {
+    "peft": "LoRA, bf16 frozen base, fp32 adapter params, bf16 autocast",
+    "rank": 16, "alpha": 32, "dropout": 0.0,
+    "target_modules": ["q_proj","k_proj","v_proj","o_proj","gate_proj","up_proj","down_proj","in_proj_qkv","in_proj_z","out_proj"],
+    "learning_rates": [1e-4, 4e-4],
+    "optimizer": "AdamW betas (0.9,0.999) wd 0, grad clip 1.0",
+    "warmup_steps": 20, "schedule": "constant after warmup",
+    "micro_budget_padded_tokens": 2048, "micro_batches_per_step": 2,
+    "chunk_rows": 128,
+    "loss": "sum NLL over supervised tokens / supervised tokens of the optimizer step",
+    "gradient_checkpointing": false,
+    "token_unit": "real (non-pad) tokens after truncation, prompt + output, counted with the base tokenizer; a checkpoint is saved at the first optimizer step whose cumulative real tokens >= the nominal value (actual value recorded)",
+    "checkpoints_M_tokens": [0.25, 0.5, 1, 2, 4],
+    "gate_checkpoints_M_tokens": [0.5, 1, 4]
+  },
+  "quality_vector": {
+    "q1": "held-out WangchanThaiInstruct NLL, nats per character, output span only (pooled sum NLL / sum chars of the decoded kept output tokens, <|im_end|> excluded from chars, included in NLL)",
+    "q2": "Belebele-th accuracy, all 900 items, 0-shot raw prompt, argmax next-token logit over ' A'..' D'",
+    "q3": "XCOPA-th test (500) and XNLI-th test (1000-item fixed random subset, seed 0) accuracy, same letter scoring",
+    "q4": "Belebele-en (900), MMLU 1000-item fixed random subset of test (seed 0, 57 subjects), alpaca-cleaned held-out NLL nats/char (300 rows)",
+    "q5": "greedy generation, 200 Thai prompts, max_new_tokens 256, thinking off: Thai-script ratio, loop rate, token-limit hit rate"
+  },
+  "gain": "gain(x) = q1(base) - q1(x)",
+  "gates": {
+    "accuracy_drop_max_pp": 3.0,
+    "q4_nll_rise_max_nats_per_char": 0.01,
+    "q5_loop_rate_max_rise_pp": 2.5,
+    "q5_hit_limit_max_rise_pp": 2.5,
+    "q5_thai_ratio_max_drop": 0.05,
+    "note": "accuracy gates compare point estimates ckpt - base over accuracy items (q2, XCOPA-th, XNLI-th, Belebele-en, MMLU subset). Fable fixed the 3 pp and 0.01 values; the q5 numbers are our choice (see PREREG section 6)."
+  },
+  "non_inferiority_ref": "method equals reference when gain(method) >= 0.95*gain(reference), paired-bootstrap 95% lower bound of the ratio >= 0.90, no gate worse (Fable 1.3); used here for the saturation line with reference = 4M-token checkpoint",
+  "envelope": "gain_env(c) = max over the 2 learning-rate arms of gain at checkpoint c (max taken inside every bootstrap resample). Per-arm results are a preregistered sensitivity. Time axis also reported in train wall-clock seconds (evals excluded).",
+  "T_sat": "smallest checkpoint c with gain_env(c) >= 0.95*gain_env(4M); reported in tokens and train seconds; right-censored if only 4M qualifies",
+  "bootstrap": {"B": 2000, "seed": 0, "unit": "q1 test rows resampled jointly across base and all checkpoints", "ci": "percentile 2.5/97.5"},
+  "kill_lines_verbatim": {
+    "saturates_early": "Research claim at 0.8B: if gain(0.5M tokens) >= 0.95 x gain(4M tokens), with the bootstrap lower bound >= 0.90 and no gate worse, then T_sat <= 0.5M tokens (under 2% of the data, minutes of GPU). Compute does not bind at this size. Close the cost claim at 0.8B and move D2-D3 to the 1.5B/4B bases only.",
+    "T_binds": "T binds: gain(4M) >= 1.25 x gain(1M). Then D2 and D3 proceed on 0.8B.",
+    "deliverable": "Deliverable: best checkpoint must beat the base on q1 with CI excluding 0, lose no more than 3 pp on any gate, and not raise the loop rate. Otherwise fall back to Qwen2.5-1.5B-Instruct."
+  },
+  "operationalisation": {
+    "saturates_early": "evaluated on the envelope; bootstrap quantity is the ratio gain_env(0.5M)/gain_env(4M), lower bound = 2.5th percentile; 'no gate worse' = the arm attaining the envelope at 0.5M and the arm attaining it at 4M (by point estimate) both pass all gates",
+    "T_binds": "point rule on the envelope (bootstrap CI reported, not part of the rule)",
+    "deliverable": "best = lowest q1 among gate-evaluated checkpoints (0.5/1/4M x 2 arms) that pass all gates; CI = bootstrap gain 2.5th percentile > 0; 'loop rate not raised' = within the q5 gate tolerance",
+    "both_lines_can_hold": "saturates_early and T_binds are mutually exclusive in effect (T_binds implies gain(4M) >= 1.25 gain(1M) >= 1.25 gain(0.5M)); each is reported separately"
+  },
+  "budget": {"max_gpu_hours": 3.0, "abort_if_projected_over": true, "projection_after": "base evals + first checkpoint of the first arm"},
+  "seeds": "one training seed (labelled single-seed); Fable 1.1 asks for 3 seeds on claim points: not affordable inside D1, flagged",
+  "paradigm_note": "No new method: bf16 LoRA, 1 pass, length-bucketed, output-span loss, constant LR (Fable D1)."
+}

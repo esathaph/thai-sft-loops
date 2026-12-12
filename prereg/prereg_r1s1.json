@@ -1,0 +1,590 @@
+{
+ "id": "LOCAL-FT-R1S1-RANK1-EDITS-ON-SFT-LOOPS",
+ "status": "FROZEN 2026-11-16 (R1S1: code_sha256 below; THRESHOLD-LOCK at threshold_lock_commit 7235bbf)",
+ "date_draft": "2026-11-16",
+ "human_text": "PREREG_R1S1_2026-11-16.md (same folder; the DRAFT 51888c0 is kept for history). Code reads this file; text and code must not drift.",
+ "parent": "R1 Step 0 (EXPLORATORY gate r1_step0/GATE_R1_STEP0.md f0c7316 + deviation D1 af91f65; results r1_step0/STEP0_RESULTS.md 3e224a2; ledger E329): CONTINUE, AUC 0.992, cos(u_SFT, u_THINK) -0.63/-0.64, KL acts at entry. Design source: ideas_2026-11-16_wsp_programming/FABLE_IDEAS.md R1 (T3, T4, T5, P5) and the R1 design sketch.",
+ "owner_decision": "owner approved the behavioural test design (orchestrator brief 2026-11-16); this file is a DRAFT for a Fable review, then THRESHOLD-LOCK and FREEZE commits, then owner approval files",
+ "base": "Qwen/Qwen3.5-0.8B",
+ "offline": true,
+ "disclosure": "Designed after R1 Step 0 (EXPLORATORY), whose result is known: the SFT-loop direction overlaps the released thinking-loop edit (cos -0.63/-0.64; -0.36/-0.37 after removing 20 class-free PCs), so the prior that the thinking edit removes SFT loops is raised. The power model uses the known D3b q5b loop flags (base/A/K10, greedy and rp). The fresh q5e draw (seed 10) is previewed once on CPU at THRESHOLD-LOCK time (sha256, candidate count, task mix, near-duplicate statistics only); no model output will exist on it before the run. LP hyper-parameters are copied from the AHA release (eps 1.0, k 8, mult 4, C 10), not tuned; only the LP layers are selected, on a selection split of A's q5b traces (never on q5e). One model, one training seed per adapter, one LP fit. D3c (seed-2 replication of D3b) finished while this draft was written (1bde668, E331, KL-FIXES-2SEED); q5d is excluded from q5e through the frozen D3c rule; the seed-1 K10 adapter stays the KL reference.",
+ "reuse": {
+  "rule": "Read-only, sha256-checked in real mode. A = D3 Arm A 4M adapter (unmerged LoRA, the frozen D3/D3b eval path); K10 = D3b K10 4M adapter (unmerged; results/d3b/model_best is its merged export, Step 0 sanity cos 0.991-0.998). Base/A q1 + 5 MC + alpaca NLL files are reused from results/d3/eval (sha256 list in prereg_d3b.json reuse.d3_eval_sha256), K10's from results/d3b/eval/K10_4M; every q5 number is re-measured on q5e in one environment. The LP is fitted on A's own D3b q5b generations (greedy + rp; prompts disjoint from q5e by construction).",
+  "a_adapter": "results/d3/arms/A/ckpt_4M/adapter.pt",
+  "a_adapter_sha256": "4694d70dc05145330c9c90358841ea0ae4a6a895ea37a172bac5120971166f87",
+  "k10_adapter": "results/d3b/arms/K10/ckpt_4M/adapter.pt",
+  "k10_adapter_sha256": "80e13b2dc0e45d4d312f4d6f48110017ad4262ca42848e927e3851fbd23c7c2f",
+  "think_repo": "RikiyaT/Qwen3.5-0.8B-weight-space-programming (HF cache, snapshot d1671a1; only layers 15 and 19 mlp.down_proj differ from the base, verified in Step 0 and re-asserted by editthink)",
+  "think_tensor_sha256": {
+   "15": "82e2d733ea64feaeb4af93a1e065641d3df98b494a8b7576ef2f52e90fe2ee53",
+   "19": "8ef3c61bc36af113ad58e89dbb0a4a14dcba5a45cb750c15ab515c82ddd12eb2"
+  },
+  "k10_eval_sha256": {
+   "K10_4M/q1.json": "f474cf7ccfd4b5f7acb1ed4f9f17b9b505a8453290a8aa8e0903ca7a2d8239aa",
+   "K10_4M/alpaca.json": "b15f7aae56498c99f68a9dda775c107b0bcb3af68da89c4e4a5d7a1b1e612f4f",
+   "K10_4M/belebele_th.json": "a9156122ace7eaf5084f8a5d4030b2b41998a8987f013f9f9ccfab2eb7cebb29",
+   "K10_4M/xcopa_th.json": "69fb489d38ecd302eb027f46c961c4548c3a05b1ece93faf6cee37a180bbd6d6",
+   "K10_4M/xnli_th.json": "7c1bfd69ad50282e539f2b3f4d53cab5585fec8963d351a4b45cd0ccb7bda40b",
+   "K10_4M/belebele_en.json": "52d657d6ee07c9972d1d90262c1acfb741b29d848c4887fee831a20df4d90731",
+   "K10_4M/mmlu_1000.json": "bb73d476ad5daebd1186785c7c68df6a406462ef9b90623169a49bad4c682785"
+  },
+  "lp_traces_sha256": {
+   "A_4M/q5_greedy.json": "b7e639efada5239b6832c433d9e0bc34e1e6418b27654aa98cf746e56cf3299c",
+   "A_4M/q5_rp.json": "36610073b0fc8d045c2c4a0fe92ba6d08c757ab707c21d53379fcf7f1d675865"
+  },
+  "d3b_split_sha256": "064980927c9950f28c6ade7f29b66e01d69f1a9edf5a7d769323d1e762e99296",
+  "think_tensor_sha256_preview": {
+   "15": "82e2d733ea64feaeb4af93a1e065641d3df98b494a8b7576ef2f52e90fe2ee53",
+   "19": "8ef3c61bc36af113ad58e89dbb0a4a14dcba5a45cb750c15ab515c82ddd12eb2",
+   "source": "r1_step1/preview_think.json (`r1s1_run.py editthink --preview`; also re-verified that only these two tensors differ from the base)"
+  }
+ },
+ "data": {
+  "seed_q5e": 10,
+  "n_q5e": 400,
+  "q5e_rule": "the D3b q5 rule (WangchanThaiInstruct test rows, empty Input, instruction <= 300 chars, not a D1 q1/q5 index, normalised text not equal to any D1 q1/q5 text, any train-split instruction or any D3 SD-pool user text, duplicates removed) with the D3 q5, q5b, q5c and q5d indices and texts also excluded (q5d recomputed by the D3c rule and asserted against prereg_d3c frozen_draws); random.Random(10).sample(candidates, 400), stored sorted. Step 0 used only D1 q5 (D1b) and q5b (D3b) generations plus 20 English MATH-500 thinking traces, all excluded or disjoint by construction (tested).",
+  "lp_fit_source": "A's D3b generations on q5b (q5_greedy.json + q5_rp.json of results/d3b/eval/A_4M), teacher-forced under A",
+  "lp_split_seed": 0,
+  "lp_select_share": 0.2,
+  "lp_split_rule": "q5b prompt positions 0..199 shuffled with random.Random(0); the first 20% (40 positions) form the SELECTION split, the rest the FIT split; both decodings of a prompt go to the same split (AHA holds out whole traces)",
+  "token_classes": "Step 0 definitions (GATE_R1_STEP0 sec. 1, copied verbatim in r1s1_lib and tested equal to r1_step0/step0.py): in-loop = repeat tokens (10-gram seen before) of generations with loop == True; productive = non-repeat tokens of generations with loop == False and hit_limit == False; positions [32, 512), 32-token bins, larger class subsampled per bin (seed 0), at most 48 tokens per generation per class"
+ },
+ "frozen_draws": {
+  "q5e_idx_sorted_sha256": "e586ebfb0f537eb51889c6ab9e87dd363b7b221926d18e7199751d61d5d44ff2",
+  "rule": "d3_lock.list_sha of the sorted q5e list; filled at THRESHOLD-LOCK from `r1s1_run.py split --preview` (CPU); split asserts it in real mode",
+  "q5d_idx_sorted_sha256_from_d3c": "065ed11d90c5475b9e2a352e45963fc188a22bb7a8ee512543eaa59ac7a68c81",
+  "preview": {
+   "date": "2026-11-16",
+   "source": "r1_step1/preview_q5e.json (`r1s1_run.py split --preview`, CPU, once)",
+   "n": 400,
+   "n_candidates": 2343,
+   "q5e_idx_sorted_sha256": "e586ebfb0f537eb51889c6ab9e87dd363b7b221926d18e7199751d61d5d44ff2",
+   "task_mix": {
+    "Open QA": 154,
+    "Classification": 114,
+    "Creative writing": 69,
+    "Brainstorming": 63
+   },
+   "near_dup_char3_cos_vs_train": {
+    "median": 0.447,
+    "p90": 0.594,
+    "n_ge_0_9": 1,
+    "n_ge_0_8": 7
+   },
+   "lp_fit_n": 160,
+   "lp_select_n": 40,
+   "note": "only sha256, candidate count, task mix and near-duplicate statistics were looked at; no model output exists on q5e. Copy the sha256 into q5e_idx_sorted_sha256 at THRESHOLD-LOCK unless the review changes n or the seed (then re-preview once)."
+  }
+ },
+ "arms": {
+  "list": [
+   "base",
+   "A",
+   "AT",
+   "AL",
+   "ART",
+   "ARL",
+   "K10",
+   "KT"
+  ],
+  "required": [
+   "base",
+   "A",
+   "AT",
+   "AL",
+   "ART",
+   "ARL",
+   "K10",
+   "KT"
+  ],
+  "optional": [],
+  "adapter": {
+   "base": null,
+   "A": "A",
+   "AT": "A",
+   "AL": "A",
+   "ART": "A",
+   "ARL": "A",
+   "K10": "K10",
+   "KT": "K10",
+   "ART2": "A",
+   "ART3": "A",
+   "ART4": "A",
+   "ARL2": "A",
+   "ARL3": "A",
+   "ARL4": "A"
+  },
+  "edit": {
+   "base": null,
+   "A": null,
+   "AT": "think",
+   "AL": "lp",
+   "ART": "rand_think_s1",
+   "ARL": "rand_lp_s1",
+   "K10": null,
+   "KT": "think",
+   "ART2": "rand_think_s2",
+   "ART3": "rand_think_s3",
+   "ART4": "rand_think_s4",
+   "ARL2": "rand_lp_s2",
+   "ARL3": "rand_lp_s3",
+   "ARL4": "rand_lp_s4"
+  },
+  "meaning": {
+   "base": "Qwen3.5-0.8B, adapter disabled",
+   "A": "D3 Arm A 4M (no KL; rp +13, greedy +117 loops vs base on q5b)",
+   "AT": "A + the released thinking-loop edit transplanted: the two THINK down_proj tensors (layers 15, 19) replace the base weights under A's unmerged LoRA",
+   "AL": "A + an LP edit built from the Thai SFT-loop direction (Barry/AHA recipe, layers chosen on the selection split)",
+   "ART": "A + random control matched to THINK: same layers, same 64 columns and same v (= sigma v1 of the THINK delta), random unit direction orthogonal to u_THINK(l) (Barry's control); seed 1",
+   "ARL": "A + random control matched to the LP edit: same layers, columns and v, random unit direction orthogonal to u(l); seed 1",
+   "K10": "D3b K10 4M (KL-to-base lambda 1, the shipped model's adapter)",
+   "KT": "K10 + the thinking edit (prevention + cure complementarity; REQUIRED, first GPU step of chain 2, Fable fix 4)"
+  },
+  "extra_random_required_if_positive_chain3": [
+   "ART2",
+   "ART3",
+   "ART4",
+   "ARL2",
+   "ARL3",
+   "ARL4"
+  ]
+ },
+ "edits": {
+  "application": "OVERLAY on the frozen bf16 base weight of the edited down_proj modules (peft base_layer.weight), with the adapter kept as the unmerged LoRA path of the frozen D3/D3b eval code. Not merged into A: merging a LoRA into bf16 rounds a small delta by 7-13% (Step 0 model_best check), which would make 'A' a different model from the evaluated A. The edited tensor is W' = bf16(W0.double() + u v^T) (AHA write_edit) for LP and random edits, and the THINK checkpoint tensor itself for AT/KT. Bit-identity contract (editcheck, exit 3 on failure): (1) after apply, each edited tensor equals the stored edit tensor bitwise and every other parameter is unchanged (sha256 over all parameters except the edited ones); (2) the THINK overlay equals the checkpoint tensors bitwise; (3) revert restores the base tensors bitwise (sha256 over all parameters); (4) the A path regenerates the first q5b rp batch of D3b A_4M with identical token ids (flag only: ENV-DRIFT, as D3b envcheck) and overlay+revert on the live model regenerates the same ids as before the overlay (required).",
+  "think": {
+   "layers": [
+    15,
+    19
+   ],
+   "module": "mlp.down_proj",
+   "rank1_report": "SVD of (THINK - base) per layer in fp32: sigma1, share of sigma1^2, u1 (residual space), v1 (64 non-zero columns); Step 0: share 0.99999, 64 columns per layer",
+   "reader_report": "Fable fix 9 (report only, written by lpfit before any q5e output): at layers 15/19, the THINK reader response sigma v . h on q5b loop vs productive rows under A (means, AUC) and the implied write along u_A = (mean r_loop - mean r_prod) x cos(u_THINK, u_A); negative predicts C1 ARM-BETTER"
+  },
+  "lp": {
+   "recipe": "AHA search_layers / Barry LP-A, adapted (MIT): u(l) = unit(mean residual of in-loop tokens - mean residual of productive tokens) on FIT rows, residual = hidden_states[l+1] under A; writes_t = h_t . (u^T W_eff) with h_t the down_proj input under A and W_eff = W0 + (alpha/r) B A (A's LoRA on that down_proj, fp32); delta = mult x (mean writes on FIT in-loop rows - mean writes on FIT productive rows); a layer with delta <= 0 or < 50 rows per class is skipped; v solves min sum_j c_j|v_j| + C sum_loop max(0, h.v + delta) + C sum_prod max(0, |h.v| - eps) by PDHG (dense pass c = 1, then the top-k neurons by |v_j| x std_j(h on FIT rows), re-solved on that support with c = 1e-3); at most 4,000 loop and 8,000 productive FIT rows per layer (rng seed l).",
+   "mult": 4.0,
+   "eps": 1.0,
+   "k": 8,
+   "C": 10.0,
+   "v_max": 10.0,
+   "pdhg_iters": 20000,
+   "pdhg_tol": 1e-05,
+   "pdhg_omega": 100.0,
+   "max_loop_rows": 4000,
+   "max_prod_rows": 8000,
+   "candidate_layers": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23
+   ],
+   "n_layers": 2,
+   "layer_rule": "AHA rule on the SELECTION split only: rank layers by held-out hit rate (share of SELECTION in-loop rows with h.v <= -delta) descending, then damage_per_delta = |mean h.v on SELECTION productive rows| / delta ascending; edit the top 2. q5e is never touched before the edit is written (the edit files' sha256 are logged by lpfit before any q5e generation).",
+   "u_check": "cos(u_A(l), u_SFT from Step 0 DEV) is reported for l in {6, 9, 12, 15, 19, 21} when the Step 0 cache is present (no rule)",
+   "selectivity": {
+    "max_productive_fp_rate": 0.2,
+    "rule": "Fable fix 7 (report + flag, no tuning): per layer, productive false-positive rate on SELECTION (share of productive rows pushed past -delta) and delta/eps; a CHOSEN layer with delta <= eps or FP rate > 0.2 sets LP-NONSELECTIVE"
+   }
+  },
+  "random": {
+   "rule": "per edited layer: q ~ N(0, I) from numpy default_rng([seed, layer]); q -= (q.u) u; q /= |q|; edit = bf16(W0.double() + q v^T) with the matched edit's own v (same columns and magnitudes, Frobenius-matched up to bf16 rounding); for THINK u = u1 and v = sigma1 v1 of the fp32 delta",
+   "primary_seed": 1,
+   "chain3_seeds": [
+    2,
+    3,
+    4
+   ],
+   "frobenius_match_tol": 0.02
+  }
+ },
+ "generation": {
+  "source": "the frozen D3 path (d3_lib.generate via d3_run.Runner.cmd_eval): cap 1,024, explicit EOS ids [248046, 248044], thinking off, batch 25 with OOM halving, sorted by prompt length; greedy (rp 1.0) and rp 1.1",
+  "cuda_memory_fraction": 0.92,
+  "memory_note": "every GPU process calls torch.cuda.set_per_process_memory_fraction(0.92) before loading (inherited new_model); generation batches 25 with halving on OOM (WSL silently oversubscribes otherwise); lpfit keeps 8 layers of activations at a time; editcheck and tfexit run one sequence at a time",
+  "decodings": {
+   "greedy": 1.0,
+   "rp": 1.1
+  }
+ },
+ "outcomes": {
+  "primary": {
+   "decoding": "greedy",
+   "metric": "loop count (ft_lib.loop_flag, frozen detector) over the 400 q5e prompts",
+   "n": 400,
+   "why": "power table (sec. 6): at n = 400 and a 50% reduction, edit vs random has power 1.00 under greedy and 0.47 under rp; edit vs K10 0.73 (greedy) vs 0.63 (rp, mostly in the K10-better direction); K10 already removes rp loops (+2), so rp leaves little to remove"
+  },
+  "secondary": [
+   "rp 1.1 loop counts (same contrasts)",
+   "hit-limit counts (both decodings)",
+   "fraction of A's excess removed f = (loops_A - loops_E) / (loops_A - loops_base)",
+   "P5 decomposition",
+   "entry hazard per 1k pre-onset tokens (own trajectories)",
+   "teacher-forced exit hazard per cycle and mean P(continue) on pooled A loop traces",
+   "q1 gain, retained fraction vs A, 5 MC accuracy + alpaca NLL gates",
+   "deploy status at rp (n = 400 point rule loop D <= 10, hit D <= 10, Thai drop <= 0.05, = D3b pooled-400 replicate rule; + gates + q1 lo > 0)"
+  ],
+  "p5": "P(clean) = P(clean | finished) x P(finished), finished = not hit_limit, clean = finished AND not loop AND >= 50 new tokens (Fable fix 3); the correctness form of P5 is not applicable to open Thai instructions and is not claimed",
+  "clean_min_tokens": 50,
+  "short_margin": 0.025,
+  "degenerate_guard": "Fable fix 3: not-clean = loop OR hit-limit OR < 50 new tokens; contrast random -> edit on not-clean at 95% must be ARM-BETTER for CURES; RAMBLE = hit-limit contrast random -> edit REF-BETTER (95%); SHORT = share of outputs < 50 tokens above A's by > 2.5 pp; collateral row on prompts where A did not loop (share token-identical vs A, length ratio; random arm as yardstick)",
+  "cut_at_onset": "Fable Q10 yardstick (CPU): A's outputs cut at the flag-independent onset (removes 100% of loops by construction); per arm, tokens produced after A's onset position and how many are new (non-repeat) tokens",
+  "f_specific": "should-fix: f_specific = (loops_random - loops_edit) / (loops_A - loops_base), joint prompt bootstrap, reported beside f"
+ },
+ "contrasts": {
+  "convention": "d = count(ref) - count(arm) on the same prompts, paired prompt bootstrap (B 10,000, seed 0, percentile). ARM-BETTER iff lo > 0; REF-BETTER iff hi < 0; else INCONCLUSIVE (EQUIVALENT sub-label iff the interval lies inside [-m, m], m = 10 at n = 400). Primary intervals are 97.5% (Bonferroni over the two primary contrasts), all others 95%. INCONCLUSIVE never passes. Every contrast is also computed on the not-clean flag.",
+  "primary": [
+   {
+    "id": "C1",
+    "ref": "ART",
+    "arm": "AT",
+    "flag": "loop",
+    "decoding": "greedy",
+    "reads": "thinking edit vs its matched random edit"
+   },
+   {
+    "id": "C2",
+    "ref": "ARL",
+    "arm": "AL",
+    "flag": "loop",
+    "decoding": "greedy",
+    "reads": "LP edit vs its matched random edit"
+   }
+  ],
+  "secondary": [
+   {
+    "id": "C3",
+    "ref": "A",
+    "arm": "AT"
+   },
+   {
+    "id": "C4",
+    "ref": "A",
+    "arm": "AL"
+   },
+   {
+    "id": "C5",
+    "ref": "K10",
+    "arm": "AT",
+    "two_sided": true
+   },
+   {
+    "id": "C6",
+    "ref": "K10",
+    "arm": "AL",
+    "two_sided": true
+   },
+   {
+    "id": "C7",
+    "ref": "K10",
+    "arm": "KT",
+    "reads": "K10 + THINK vs K10"
+   },
+   {
+    "id": "C11",
+    "ref": "AT",
+    "arm": "KT",
+    "reads": "K10 + THINK vs A + THINK (complementarity, Fable fix 4)"
+   },
+   {
+    "id": "C8",
+    "ref": "A",
+    "arm": "ART",
+    "reads": "random-edit null (expected INCONCLUSIVE)"
+   },
+   {
+    "id": "C9",
+    "ref": "A",
+    "arm": "ARL",
+    "reads": "random-edit null"
+   },
+   {
+    "id": "C10",
+    "ref": "A",
+    "arm": "base",
+    "reads": "A's excess over base on q5e, d = loops_A - loops_base; validity needs lo > 0"
+   }
+  ],
+  "decodings": "every contrast is computed for greedy (primary for C1/C2) and rp, for loop and hit_limit flags; only C1/C2 greedy loop carry the primary label",
+  "level_primary": 0.975,
+  "level_secondary": 0.95,
+  "equivalence_margin_n400": 10,
+  "complementary": "COMPLEMENTARY iff C7 AND C11 are both ARM-BETTER (greedy loops, 95%)",
+  "rp_disagrees": "Fable fix 6: RP-DISAGREES iff rp C3 (A -> AT) or C4 (A -> AL) is REF-BETTER; rp C1/C2 (when the optional rp random arms exist) add RP-DISAGREES-VS-RANDOM"
+ },
+ "fraction_lines": {
+  "T3": [
+   0.25,
+   0.5
+  ],
+  "T5": [
+   0.2,
+   0.8
+  ],
+  "rule": "f with a paired prompt bootstrap (B 10,000; A, E, base resampled jointly; draws with a non-positive denominator dropped; f UNDEFINED if > 2.5% drop). T3 zone (thinking edit): T3-HOLDS iff hi < 0.25; T3-FAILS-SHARED iff lo > 0.5; else T3-INCONCLUSIVE. T5 zone (each edit): REPAIR-BEATS-REGULARISE iff lo >= 0.8 AND retained q1 fraction >= 0.95 AND gates pass; NOT-AN-OBSTACLE iff hi < 0.2; else T5-MIDDLE.",
+  "replication": "Fable fix 10: FABLE's 'both edits in the uninformative middle' line was written for n = 200 and cannot fire at n = 400 (f interval ~0.18 wide). Replaced by: one replication on a fresh draw iff BOTH edits are labelled INCONCLUSIVE; then R1 stops."
+ },
+ "gates": {
+  "source": "D3/D3b rules (d3_lib.gate_check_non_q5 vs the D3 base files: accuracy drop <= 3 pp on 5 MC sets, alpaca NLL rise <= 0.01 nats/char; q1 gain lower bound > 0 with the q1 row bootstrap B 2,000 seed 0)",
+  "deploy_rp_n400": {
+   "loop_max_rise": 10,
+   "hit_max_rise": 10,
+   "thai_max_drop": 0.05
+  },
+  "base_invalid_rp_loops_n400": 40,
+  "edit_cost": "KILL-EDIT-COST flag (D3b kl_cost with factor 0.75): hi of the paired q1 bootstrap of gain_E - 0.75 x gain_A < 0; retained fraction gain_E/gain_A with interval reported"
+ },
+ "outcome_labels": {
+  "order": "first match wins; computed separately for the thinking edit (C1) and the LP edit (C2) on greedy loops",
+  "INVALID-BASE": "base rp loop count on q5e > 40",
+  "INCOMPLETE": "a required file is missing or a reference changed (incl. editcheck not ok)",
+  "NO-EXCESS": "C10 greedy: lo of loops_A - loops_base <= 0 (nothing to remove on q5e; the edit is not testable)",
+  "CURES": "primary contrast ARM-BETTER AND f lo > 0.5 AND not-clean contrast (random -> edit, 95%) ARM-BETTER AND neither RAMBLE nor SHORT. Thinking edit reading: THINK-EDIT-TRANSFERS (renamed from SHARED-AXIS-CURE, Fable fix 2); 'shared axis' as a causal reading needs the Step 1b decomposition arms",
+  "HELPS-PARTIAL": "primary contrast ARM-BETTER AND not CURES (f lo <= 0.5, or the clean guard failed: RAMBLE / SHORT / not-clean contrast not ARM-BETTER). f point may exceed 0.5",
+  "HARMS": "primary contrast REF-BETTER (the edit adds loops relative to its random control)",
+  "NO-EFFECT": "primary INCONCLUSIVE AND f hi < 0.25. Reading: 'no effect detected'; 'equivalent to random' only with the EQUIVALENT sub-label",
+  "INCONCLUSIVE": "otherwise; never a pass, never evidence",
+  "flags": "RANDOM-ALSO-HELPS (C8/C9 ARM-BETTER); COSTLY (KILL-EDIT-COST); GATES-FAIL; RP-DISAGREES (rp C3/C4 REF-BETTER); RP-DISAGREES-VS-RANDOM (rp C1/C2, if present); DEPLOY-PASS; RAMBLE; SHORT; LP-NONSELECTIVE (LP edit only)",
+  "evidence_rule": "only CURES and HELPS-PARTIAL may be written as 'the edit lowers SFT loops'; 'removes the loops' needs CURES; 'direction-specific' needs the chain-3 rule; 'shared axis (causal)' needs Step 1b SHARED-AXIS-CAUSAL; any claim carries 'one model, one seed, one LP fit'",
+  "specificity": "Fable fix 5: the primary uses one random seed. Chain 3 (random seeds 2-4, greedy) is REQUIRED whenever C1 or C2 is ARM-BETTER. 'direction-specific' needs the edit to beat every one of the 4 random seeds (paired, 95%) AND have fewer loops than the best random seed; without chain 3 the wording is 'beats one matched random edit'"
+ },
+ "entry_exit": {
+  "entry": "own-trajectory entry hazard per 1,000 pre-onset generated tokens (Step 0 M4a): looping generations / sum of pre-onset tokens (onset = first 10-gram that recurs later; non-looping generations contribute all their tokens), per arm and decoding on q5e; paired prompt bootstrap (B 2,000, seed 0) of A - E, A - K10, K10 - KT",
+  "exit": "teacher-forced per-cycle exit hazard 1 - exp(sum log P over one period), averaged over consecutive period windows from onset + 2 period, and mean per-token P(continue) (Step 0 M4c), under base/A/AT/AL/ART/ARL/K10 (+KT if its files exist) on one pooled trace set: A's q5e greedy loops (at most 60, seed 0) + all of A's q5e rp loops; traces need onset + 3 period <= length; paired bootstrap over traces (B 2,000, seed 0)",
+  "T4_reading": "T4 for an edit (greedy, A - E): HOLDS iff EXIT; FAILS iff ENTRY or REVERSE; else NEITHER. K10 side reported the same way (prediction: ENTRY). The exit measure that carries T4 is BEHAVIOURAL persistence; the flag-based entry hazard and the teacher-forced exit hazard (which disagreed in sign with behavioural persistence on q5b, review sec. 2) are reported rows only.",
+  "onset_persistence": "Fable fix 1 (CARRIES T4): flag-independent onset = first run of 10 consecutive repeat tokens (repeat_mask); onset rate per 1,000 pre-onset tokens (all tokens if no onset); persistence = P(flagged loop OR hit-limit | onset); per arm and decoding; paired prompt bootstrap (B 10,000, seed 0) of ref - arm for A - AT, A - AL, A - ART, A - ARL, A - K10, K10 - KT, A - KT. Mechanism reading of a contrast: EXIT (persistence CI > 0, onset CI includes 0), ENTRY (onset CI > 0, persistence CI includes 0), BOTH, NONE, REVERSE (either CI < 0).",
+  "exploratory_q5b_table": "review sec. 2 (q5b, points, known data): greedy onsets per 1k base 0.54 / A 6.36 / K05 4.40 / K10 3.04; P(flagged | onset) 0.19 / 0.70 / 0.65 / 0.56; reproduced by r1s1_lib.onset_summary (test)"
+ },
+ "predictions_ours": {
+  "label": "Fable's odds (review 6423569 sec. 6), adopted; not evidence",
+  "P1": {
+   "text": "C1 ARM-BETTER (thinking edit beats its random edit, greedy)",
+   "p": 0.4
+  },
+  "P2": {
+   "text": "C2 ARM-BETTER (LP edit)",
+   "p": 0.6
+  },
+  "P3": {
+   "text": "thinking edit CURES (f lo > 0.5, clean)",
+   "p": 0.12
+  },
+  "P4": {
+   "text": "LP edit CURES (clean)",
+   "p": 0.2
+  },
+  "P5": {
+   "text": "an edit lowers loops but trips RAMBLE/SHORT",
+   "p": 0.2
+  },
+  "P6": {
+   "text": "thinking edit HARMS",
+   "p": 0.07
+  },
+  "P7": {
+   "text": "both random arms INCONCLUSIVE vs A",
+   "p": 0.7
+  },
+  "P8": {
+   "text": "better edit keeps >= 95% of A's q1 gain",
+   "p": 0.8
+  },
+  "P9": {
+   "text": "better edit beats K10 on greedy loops",
+   "p": 0.2
+  },
+  "P10": {
+   "text": "KT beats K10 and AT (COMPLEMENTARY)",
+   "p": 0.3
+  },
+  "P11": {
+   "text": "new T4 HOLDS for the better edit, given it helps",
+   "p": 0.5
+  },
+  "P12": {
+   "text": "A's greedy excess present on q5e",
+   "p": 0.98
+  },
+  "joint_outcome": {
+   "at_least_one_CURES_cleanly": 0.22,
+   "at_least_one_HELPS_PARTIAL_none_CURES": 0.38,
+   "neither_helps": 0.33,
+   "invalid_or_incomplete": 0.07
+  },
+  "drafter_odds_superseded": "see PREREG history (51888c0)"
+ },
+ "power": {
+  "label": "EXPLORATORY (inputs are known D3b results); scripts/r1s1_power.py --S 2000 --seed 0 -> r1_step1/power_r1s1.json",
+  "model": "see r1s1_power.py docstring: q5b prompts resampled with joint (base, A, K10) flags; edit = A-like redraw (concordance q) thinned by r of A's excess; random = independent A-like redraw; normal-form paired interval (checked against the percentile bootstrap: 97.5% agreement on one rp cell)",
+  "table_r050": {
+   "greedy_n200": {
+    "edit_vs_random": 1.0,
+    "edit_vs_A": 1.0,
+    "edit_vs_K10": 0.445,
+    "K10edit_vs_K10": 0.98,
+    "f_halfwidth": 0.13
+   },
+   "greedy_n400": {
+    "edit_vs_random": 1.0,
+    "edit_vs_A": 1.0,
+    "edit_vs_K10": 0.73,
+    "K10edit_vs_K10": 1.0,
+    "f_halfwidth": 0.092
+   },
+   "rp_n200": {
+    "edit_vs_random": 0.231,
+    "edit_vs_A": 0.344,
+    "edit_vs_K10": 0.337,
+    "K10edit_vs_K10": 0.051,
+    "f_halfwidth": 0.507
+   },
+   "rp_n400": {
+    "edit_vs_random": 0.468,
+    "edit_vs_A": 0.58,
+    "edit_vs_K10": 0.628,
+    "K10edit_vs_K10": 0.108,
+    "f_halfwidth": 0.339
+   }
+  },
+  "table_r025_q0": {
+   "greedy_n200": {
+    "edit_vs_random": 0.771,
+    "edit_vs_A": 0.84,
+    "edit_vs_K10": 0.217,
+    "K10edit_vs_K10": 0.495
+   },
+   "greedy_n400": {
+    "edit_vs_random": 0.977,
+    "edit_vs_A": 0.989,
+    "edit_vs_K10": 0.395,
+    "K10edit_vs_K10": 0.766
+   },
+   "rp_n400": {
+    "edit_vs_random": 0.117,
+    "edit_vs_A": 0.164,
+    "edit_vs_K10": 0.932,
+    "K10edit_vs_K10": 0.045
+   }
+  },
+  "note_r050": "rows at concordance q = 0 (pessimistic); q = 0.2 and 0.5 are in the json and change the greedy numbers by <= 0.02 except K10edit_vs_K10 at r = 0.25",
+  "choice": {
+   "primary_decoding": "greedy",
+   "n": 400,
+   "rule": "primary decoding = the one with the higher edit-vs-random power at r = 0.5, q = 0, n = 200; n = the smallest of {200, 400} with edit-vs-random power >= 0.8 (r = 0.5, q = 0) AND edit-vs-K10 power >= 0.8 (r = 0.5, q = 0.2), else 400. Edit vs K10 never reaches 0.8 (K10 already removes 35% of A's greedy excess), so n = 400."
+  }
+ },
+ "budget": {
+  "chains": "chain1 (prep + greedy, the primary), chain2 (KT greedy + gates + rp + exit hazard), chain3 (random seeds 2-4, greedy; REQUIRED iff C1 or C2 ARM-BETTER, else not run); one cumulative counter per chain, cap 10,800 s each",
+  "measured_basis": "D3b chain logs (per 200 prompts): base q5 307-316 s, adapter q5 353-462 s (greedy 449-454 s), gates incl. q1 117-120 s, tests 75 s; Step 0: teacher forcing of 400 generations x 2 adapters with all hidden states 105 s, 4-model TF log P on 195 traces 99 s",
+  "estimates_s": {
+   "tests": 150,
+   "split": 120,
+   "editthink": 120,
+   "lpfit": 900,
+   "editcheck": 300,
+   "q5_base_n400": 760,
+   "q5_adapter_n400": 1100,
+   "gates": 200,
+   "tfexit": 400,
+   "verdict": 120
+  },
+  "timeouts_s": {
+   "tests": 600,
+   "split": 900,
+   "editthink": 900,
+   "lpfit": 2400,
+   "editcheck": 1200,
+   "q5_base_n400": 1800,
+   "q5_adapter_n400": 2400,
+   "gates": 1800,
+   "tfexit": 1500,
+   "verdict": 600
+  },
+  "chain1_required_s": 9070,
+  "chain1_with_optional_s": 9070,
+  "chain2_required_s": 7730,
+  "chain2_with_optional_s": 10250,
+  "chain3_s": 6870,
+  "expected_actual": "about 0.8 x the estimates (D3b actuals vs its estimates): chain1 ~2.1 h, chain2 ~1.5 h (+0.8 h optional), chain3 ~1.6 h",
+  "start_rule": "a step starts only if cap - used >= 1.2 x its estimate; otherwise STOP exit 42 (required) or skip (optional)",
+  "timeout_rule": "hard timeout = min(step timeout, cap - used); exit 43 only if elapsed >= timeout - 2 s, otherwise an external kill is exit 1; an uncaught exception in r1s1_run is exit 1 (distinct from 42/43); a step killed because its timeout was shortened to the remaining cap also exits 43",
+  "seconds_rule": "every step appends 'name seconds rc' to results/r1s1/<chain>_used.log, including failed, killed and retried steps; an in-flight step at a shutdown is charged min(timeout, now - start) on the next start",
+  "locks": "GPU steps: flock gpu.lock flock cpu.lock timeout --signal=KILL (per step); CPU steps: flock cpucompute.lock timeout --signal=KILL; unit tests (test_r1s1 + test_d3c + test_d3b + test_d3 + test_ft) first inside the GPU+CPU locks; no held step > 45 min",
+  "order_rule": "chain2 and chain3 need chain1.done (exit 2 otherwise); chain3 needs verdict.json chain3_required = true (exit 6 otherwise) and its own approval file"
+ },
+ "exit_codes": {
+  "driver": {
+   "0": "chain finished",
+   "1": "a step failed (nonzero rc) or was killed externally before its timeout",
+   "2": "usage, or a prerequisite chain not done",
+   "4": "no approval file results/r1s1/APPROVED_<chain>",
+   "5": "prereg_r1s1 not FROZEN or lockcheck failed",
+   "42": "STOP: cap rule",
+   "43": "a step was killed by its hard timeout (elapsed >= timeout - 2 s)",
+   "6": "chain3 not triggered (verdict.json chain3_required is not true)"
+  },
+  "r1s1_run": {
+   "0": "ok",
+   "1": "uncaught exception",
+   "2": "usage",
+   "3": "precondition (missing input, sha256 mismatch, bit-identity failure)"
+  }
+ },
+ "locked_sha256": "8c4ada3ac45ed0891c435cbeaeb737f79828a0b5d54973a5d4340402fb51b112",
+ "code_sha256": {
+  "scripts/r1s1_lib.py": "106cef06ad7da5ed8376d80f24f4ec91eaecaba8847b7ec72bfe2b3c7b5726c2",
+  "scripts/r1s1_run.py": "64b5c35206a2ae40e97fcd8b3d0acbb87e518f96e618db52190c53fc0e180ac6",
+  "scripts/r1s1_verdict.py": "7fdef5e85c15c6f9d8c8197e3a93a127730bc8e4fddd4ee92f5cc65c66a20c2e",
+  "scripts/r1s1_power.py": "249e5c01e954da437724c3df23def72300eed84bd5e5c363473f4c442eae1120",
+  "scripts/r1s1_lock.py": "46e28fd828c064aee5bad1506d1e1af653950d26b8a7cc9e7f4739fa6e69fc3c",
+  "scripts/queue_r1s1.sh": "a81c4604de13ebe1e4bc5d79fd755b4b055681036440fd2f02f20bb14d6d56e3",
+  "scripts/test_r1s1.py": "9ca85ca6af3c8d8c2a483ea58bd935a66cdf148a13fce5dc7379fb0c9b5e8859",
+  "scripts/d3c_lib.py": "962ad2b58de41ca87780070ece8afbbab9c6da01be48261369ba96467142b30f",
+  "prereg_d3c.json": "7615628c808106d14ab2d25b9a1349459276deb6346ea30b9174b89f2ab19237",
+  "scripts/d3b_lib.py": "2c28a5a58a487b2d6bece732c88e7f6e13fd3c320c019a12715131b8bceb6ae8",
+  "scripts/d3b_run.py": "9c46c60dbdfc862699b2a5e9f649eb18c81496ec9512da917e72a95aa1e27c64",
+  "scripts/d3b_lock.py": "4a484455bd63377a76c29ab3e72aa36329995146596be42b509d35b99a85c9b9",
+  "prereg_d3b.json": "450a33b3b31ad78f677e6073cc04c997f9c996bbcfbfaba6c83f532f68be4e7e",
+  "scripts/d3_lib.py": "bcad277ecd95e30ccce6c3583bfc821de31e42807a2aa30b5fc7879c3733544d",
+  "scripts/d3_run.py": "5e47979599234efb8e6b5ea311e972c2b9b8521d0e9f5d19950cea25f2a668cf",
+  "scripts/d3_lock.py": "dc13e4556231102ffd96cc26dbb2dfe335c7d75ed1ae8aad52b3506edc8be66f",
+  "scripts/ft_lib.py": "e1658c716b9d296d128005c92dfb273078cd9a1da273ab0c61e5ab7935b9fa70",
+  "prereg_d3.json": "0516a24e9ad212cf92f9862f61eafc2ab11a1ca0e67c119bce74010184f67313",
+  "prereg.json": "83844c5b1a8628d6670a2affa421089b57dbb10ee0ce587b9d02348f5e43e1b6",
+  "r1_step0/step0.py": "67eac356e1ed0143bd69741736937a3f13c60d80587d1ef72d92ad5326ace5dc"
+ },
+ "threshold_lock_commit": "7235bbf",
+ "review": {
+  "file": "reviews/FABLE_R1S1_REVIEW_2026-11-16.md",
+  "commit": "6423569",
+  "verdict": "FREEZE-AFTER-FIXES",
+  "applied": "must-fixes 1-10, should-fixes (f_specific, KT rp/gates skip, cut-at-onset row, B 10,000 for f, cap-shortened timeout = 43 wording); Fable's answers to Q1-Q14 and Fable's probabilities adopted (labelled)"
+ },
+ "step1b": {
+  "status": "pre-stated text only (Fable fix 8); code may follow; its own chain and approval",
+  "trigger": "runs only if the thinking edit is CURES or HELPS-PARTIAL",
+  "arms": "on A, greedy, q5e: AT-par (the part of the THINK write direction along u_A(l) at layers 15/19, same v), AT-perp (the remainder, same v), AT x2 (dose), A2 (D3c seed-2 Arm A) / A2 + THINK / A2 + random",
+  "reading": "SHARED-AXIS-CAUSAL iff AT-par is ARM-BETTER vs AT-perp AND vs ART (greedy loops, paired 95%)",
+  "budget": "about 6 arms x 1,100 s, one chain"
+ },
+ "fable_answers": "Q1 greedy primary yes, rp via fix 6, not co-primary; Q2 one seed not enough for 'direction-specific' (fix 5); Q3 A's own q5b loops; Q4 AHA token-level rule + selectivity flag; Q5 overlay on unmerged A is right, the open point is the reader (fix 9); Q6 keep Bonferroni; Q7 no dose arm in frozen chains, x2 in Step 1b; Q8 edit vs K10 secondary, underpowered, two-sided; Q9 loop-free proxy hardened (fix 3), no new checkable set; Q10 add cut-at-onset row; Q11 KT required; Q12 replicate rule dead, replaced (fix 10); Q13 no greedy validity line, report base greedy loops; Q14 A2/K2 not in the frozen chains, A2 in Step 1b"
+}
