@@ -25,7 +25,7 @@
 \definecolor{boxgray}{HTML}{F2F1EE}
 
 \title{KL-to-Base Prevents and Rank-1 Edits Reduce Loops\\ in Cheap Thai Fine-Tuning}
-\author{Eakkachat Sathaphon\\ \relax School of Information Technology\\ \relax King Mongkut's Institute of Technology Ladkrabang (KMITL), Bangkok, Thailand\\ \relax \texttt{67070309@kmitl.ac.th}}
+\author{Eakkachat Sathaphon\\ \relax School of Information Technology\\ \relax King Mongkut's Institute of Technology Ladkrabang (KMITL), Bangkok, Thailand\\ \relax \texttt{eakkachatkao@gmail.com}}
 \date{}
 
 \begin{document}
@@ -843,9 +843,11 @@ standard-attention model of similar size. None is run here.
 \end{itemize}
 
 \section{Reproducibility statement}\label{sec:repro}
-All pre-registrations, deviation logs, run scripts, tests and result files are under version control in a
-repository that is not yet public. The commits in Table~\ref{tab:repro} fix each experiment's thresholds and code
-before its GPU run; the hashes are given so that a later release can be checked against them. Every table and figure
+The pre-registrations with their machine-readable twins, the code and the frozen verdict files are released at
+\url{https://gitlab.com/eakkachatkao/thai-sft-loops} (code Apache-2.0). Each pre-registration records the sha256 of
+every code file at its freeze, and these can be checked against the released code. The commits in
+Table~\ref{tab:repro} fixed each experiment's thresholds and code before its GPU run; they are in the author's
+private research repository and are listed for the record. Every table and figure
 in this note is built from committed result files. The shipped model is the K10 adapter merged
 into bf16, with a \texttt{generation\_config.json} that sets EOS [248046, 248044], pad 248044, greedy, rp 1.1 and
 1,024 new tokens. Without this file a bare \texttt{generate()} would stop only on token 248044 and run past the
@@ -854,7 +856,8 @@ merged model are not yet public.
 
 \begin{table}[h]
 \centering\small
-\caption{Pre-registration and result commits (short hashes in the project repository, not yet public).}
+\caption{Pre-registration and result commits (short hashes in the author's private research repository; the
+released pre-registrations carry the sha256 of every code file, which can be checked publicly).}
 \label{tab:repro}
 \begin{tabular}{@{}lll@{}}
 \toprule
@@ -873,6 +876,16 @@ S3 predictor + cancellation/steering & 7e29024 / d796dd9 & dbcd750 \\
 \bottomrule
 \end{tabular}
 \end{table}
+
+\section*{AI use statement}
+AI tools (Anthropic Claude models; Google Gemini models for blind critique) assisted throughout this work: searching
+the literature, writing and testing all of the code, running experiment queues, drafting and editing the text, and
+arguing against the author's ideas and checking the work. The author proposed the ideas, chose the research
+question and scope, made every go/stop decision, and designed and steered the agents with the author's own understanding of
+the problem. The author also set up the research protocol used here (a pre-registration before each confirmatory
+run, frozen scoring scripts, a deviation log and the reporting of negative results) to keep the work honest and
+disciplined. The author has read the whole manuscript and is responsible for every claim, number and citation. No
+AI system is an author.
 
 \bibliographystyle{plainnat}
 \bibliography{refs}
