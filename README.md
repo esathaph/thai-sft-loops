@@ -2,7 +2,7 @@
 
 Code, frozen pre-registrations and results for the paper
 **"KL-to-Base Prevents and Rank-1 Edits Reduce Loops in Cheap Thai Fine-Tuning"** (Eakkachat Sathaphon, KMITL, 2026).
-Paper: [`paper/main.pdf`](paper/main.pdf) (22 pages). arXiv link: *to be added.*
+Paper: [`paper/main.pdf`](paper/main.pdf) (23 pages). arXiv link: *to be added.*
 
 ## In one paragraph
 

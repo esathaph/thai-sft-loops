@@ -26,7 +26,7 @@
 
 \title{KL-to-Base Prevents and Rank-1 Edits Reduce Loops\\ in Cheap Thai Fine-Tuning}
 \author{Eakkachat Sathaphon\\ \relax School of Information Technology\\ \relax King Mongkut's Institute of Technology Ladkrabang (KMITL), Bangkok, Thailand\\ \relax \texttt{67070309@kmitl.ac.th}}
-\date{Draft, 19 November 2026}
+\date{}
 
 \begin{document}
 \maketitle
@@ -43,8 +43,8 @@ repeat is established, the base continues it as strongly as the adapter ($P=0.99
 and a 25\% self-distillation mix both missed a pre-registered loop gate (+8 against +5 loops per 200). Adding a
 token-level forward KL to the frozen base ($\lambda=1$), a known regulariser, brought penalised-decoding loops
 within the gate (+2\ci{0}{5}; second training seed, fresh prompts, +1\ci{-2}{5}), beat the unanchored recipe by
-19\ci{10}{28} loops over 400 pooled prompts, and kept 78--79\% of the held-out NLL gain (Belebele-th 0.458 against
-0.524 unanchored). Greedy decoding still loops (84--87 of 200). On one adapter, a released rank-one edit removed
+19\ci{10}{28} loops over 400 pooled prompts, and kept 78--79\% of the held-out NLL gain but only 38--53\% of the Belebele-th
+gain. Greedy decoding still loops (84--87 of 200). On one adapter, a released rank-one edit removed
 0.34 of the greedy loop excess and added to the anchor; a linear-program edit removed 0.85 but cost task gain.
 Following the persona-vector analysis, activation shift on base text predicted greedy loops across 24
 checkpoints of 8 runs (Spearman 0.87) but was not axis-specific; cancelling the measured drift along a loop
@@ -191,6 +191,37 @@ Southeast-Asian instruction tuning. This is a statement about our search, not a 
 narrow one.
 
 \section{Setup}\label{sec:setup}
+Table~\ref{tab:roadmap} lists every experiment and arm name used in the rest of the note.
+
+\begin{table}[t]
+\centering\small
+\caption{Roadmap of experiments and arm names. Confirmatory: frozen pre-registration with a decisive rule;
+exploratory and post hoc results are reported, never gated. Each confirmatory experiment draws fresh prompts
+(q5, q5b, q5d, q5e are disjoint draws).}
+\label{tab:roadmap}
+\begin{tabularx}{\linewidth}{@{}l l X l@{}}
+\toprule
+experiment & status & question and arms & outcome \\
+\midrule
+D1, D1b (\S\ref{sec:failure}) & confirmatory & Does one-pass LoRA SFT fit without looping? Two learning rates,
+  checkpoints 0.25--4M tokens; D1b re-evaluates at a 1,024-token cap & loops (FAIL) \\
+Diagnosis (\S\ref{sec:diagnosis}) & post hoc, CPU & Bugs, truncation or fit? & no bug; fit trend \\
+D3 (\S\ref{sec:fixes}) & confirmatory & Cleaner recipe (A), plus 25\% self-distillation (B) & NEITHER \\
+D3b (\S\ref{sec:fixes}) & confirmatory & A plus KL to the base: K10 ($\lambda=1$), K05 ($\lambda=0.5$) & K10 PASS \\
+D3c (\S\ref{sec:fixes}) & confirmatory & Seed-2 replication: A2, K2 ($\lambda=1$) & REPLICATED \\
+R1 Step~0 (\S\ref{sec:probe}) & exploratory & Is there a loop direction, and does it overlap the thinking-loop edit? &
+  one axis (AUC) \\
+R1 Step~1 (\S\ref{sec:edits}) & confirmatory & Rank-one edits on A: AT (thinking edit), AL (LP edit), ART/ARL
+  (matched random), KT (K10 + AT) & AT partial, AL costly \\
+R1 Step~1b (\S\ref{sec:edits}) & confirmatory & Do the parts of AT share an axis? & NOT SHOWN \\
+S3a (\S\ref{sec:s3}) & confirmatory & Does activation shift on base text predict loops across 24 checkpoints? &
+  predicts, not axis-specific \\
+S3b (\S\ref{sec:s3}) & confirmatory & On A: cancel the drift (ADC), steer along the base axis (AST); AFC, AON, APC
+  reported & ADC KILL, AST PASS \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
 \paragraph{Model.} Qwen3.5-0.8B \citep{qwen35card}, a hybrid model with 24 layers (6 full-attention and 18
 linear-attention), used in non-thinking mode through its chat template. The template's empty think block is
 present in training and generation alike. Weights are frozen in bf16. LoRA ($r=16$, $\alpha=32$, no dropout)
@@ -401,7 +432,10 @@ triangles: seed 2.}
 Belebele-th 0.458 vs 0.417, Belebele-en 0.623 vs 0.587, XCOPA-th 0.512 vs 0.502, XNLI-th 0.320 vs 0.319, MMLU
 0.449 vs 0.443, alpaca NLL 0.308 vs 0.333. Passing a gate means not falling below the base; it does not mean
 keeping the gains of the unanchored recipe. The anchor gives part of them back: Belebele-th is 0.458 for K10 against
-0.524 for Arm~A (seed 2: 0.458 for K2 against 0.494 for A2), and Belebele-en 0.623 against 0.674. These differences
+0.524 for Arm~A (seed 2: 0.458 for K2 against 0.494 for A2), and Belebele-en 0.623 against 0.674. As a share of the unanchored gain over the base,
+K10 keeps 38\% of A's Belebele-th gain and K2 53\% of A2's, well below the 78--79\% kept on q1. q1 is teacher-forced
+NLL on the training distribution and mostly tracks style, while Belebele-th tests reading comprehension, so the
+anchor gives back more of the comprehension gain than the q1 figure suggests. These differences
 carry no interval and were not tested. The K10 adapter was merged and shipped. Merged and unmerged q1 agree to
 $4.5\times10^{-5}$ nats/char. The model's \texttt{generation\_config.json} sets EOS $=$ [248046, 248044] and pad
 248044, because the snapshot ships no generation config and the text config's EOS (248044) is not the chat
@@ -701,7 +735,8 @@ from the rule's best-admissible branch.
 \centering\small
 \caption{S3b on Arm~A, 200 fresh prompts, greedy (frozen pre-registration; one base, one dataset, one looping adapter).
 All steering vectors act on the output of layer 9 at every position. $f$: fraction of A's excess over the base removed;
-retained: share of A's q1 gain; copy: copy-ok rate on 200 Thai passages (A unsteered 0.995, base 1.0).}
+retained: share of A's q1 gain; copy: copy-ok rate on 200 Thai passages (A unsteered 0.995, base 1.0). Knowledge gates were not run for any
+steering arm; --: not measured.}
 \label{tab:s3}
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}llrrrrl@{}}
@@ -743,21 +778,32 @@ thinking edit's conditional reader acts on exit.
 \begin{itemize}
 \item \emph{Generality.} Nothing was run on a second base model or model size (only 0.8B parameters), a second
   language or dataset, full fine-tuning, or more than one pass. No control fine-tune in another language was run,
-  so ``Thai'' names the setting; we do not show that the loops are specific to Thai.
+  so ``Thai'' names the setting; we do not show that the loops are specific to Thai. The base is a hybrid in which
+  18 of 24 layers use linear attention, and its card warns that this size is prone to loops; we cannot tell a
+  general effect of low-resource LoRA from a property of this architecture or size.
 \item \emph{What ``prevents'' means.} The KL anchor brings the loop excess within +5 per 200 prompts under
-  repetition-penalty decoding at two training seeds. It does not remove loops under greedy decoding, and sampling
-  was not evaluated.
+  repetition-penalty decoding at two training seeds. It does not remove loops under greedy decoding. Sampling with the vendor's recommended presence penalty
+  was not evaluated, so we do not know whether that decoding alone removes Arm~A's loops; if it does, the practical
+  case for the anchor narrows to greedy and penalised-greedy decoding.
 \item \emph{Quality.} A loop is a verbatim 10-gram repetition flagged by a detector. No human or model judge rated
   the answers, so we do not show that the non-looping answers are good Thai or correct.
 \item \emph{Seeds.} The KL comparison has two training seeds. Every other arm, edit and steering result rests on
   one training run per adapter; intervals are over prompts, not over training runs.
 \item \emph{Alternatives.} The KL term was not compared with related regularisers
-  \citep{xu2026mask,daras2026ambient,yanagisawa2026liminal}, and only $\lambda\in\{0.5,1\}$ was tried.
+  \citep{xu2026mask,daras2026ambient,yanagisawa2026liminal}, nor with cheaper ones that need no base forward pass (weight decay on the adapter, a lower rank), nor with
+  training past one pass, which the under-fitting trend of Section~\ref{sec:diagnosis} suggests might reduce the
+  loops by itself. Only $\lambda\in\{0.5,1\}$ was tried.
 \item \emph{Causes.} The drift-as-cause hypothesis was killed, a causal shared axis was not shown, and the
   under-fitting account of Section~\ref{sec:diagnosis} is a post-hoc trend ($n=6$).
 \item \emph{Transfer of edits and steering.} Both edits and the steering vector were tested on one looping adapter
   (the thinking edit also on a second run of the same recipe, reported only).
 \end{itemize}
+\paragraph{Tests that would most change these conclusions.} In order of cost: (i) sampling with the vendor's
+recommended settings on base, A, K10, AT and AST (no training); (ii) the knowledge gates for AT and AST (no
+training); (iii) a blind quality rating, by humans or a model judge, of 50--100 answers from base, A, K10 and AST,
+to check that fewer loops do not hide paraphrased repetition or short answers; (iv) base, A and K10 on a
+standard-attention model of similar size. None is run here.
+
 \paragraph{Further limitations.}
 \begin{itemize}
 \item \textbf{One base model, one data population.} All results are for Qwen3.5-0.8B in non-thinking mode on
@@ -771,8 +817,8 @@ thinking edit's conditional reader acts on exit.
   fewer than half of the 10-grams distinct). No human rater judged output quality or factual accuracy; a
   source-masked human read was pre-registered as a secondary route but never triggered. Thai-script ratio and
   knowledge gates are the only other quality signals.
-\item \textbf{Cost of the anchor.} $\lambda=1$ keeps about 78\% of the q1 gain and gives back part of the
-  knowledge-gate gains (Belebele-th 0.458 against 0.524 for the unanchored arm; not tested). We measured two values
+\item \textbf{Cost of the anchor.} $\lambda=1$ keeps about 78\% of the q1 gain but only 38--53\% of the
+  Belebele-th gain (0.458 against 0.494--0.524 for the unanchored arms; not tested). We measured two values
   of $\lambda$ and no schedule. q1 is teacher-forced NLL on the same distribution and mostly measures style adaptation, so it
   makes no knowledge claim. XNLI-th is machine-translated, and at 0.8B some multiple-choice gates sit near chance.
 \item \textbf{Single reference runs.} D3b compares against one Arm~A run; only D3c gives a second A. The diagnosis
